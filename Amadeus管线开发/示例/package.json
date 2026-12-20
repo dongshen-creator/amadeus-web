@@ -1,0 +1,10 @@
+{
+  "name": "amadeus-pipeline-learning-example",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node ./run_examples.mjs",
+    "control": "node ./run_memory_chain.mjs"
+  }
+}

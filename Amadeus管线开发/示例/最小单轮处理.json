@@ -1,0 +1,18 @@
+{
+  "说明": "控制面提议的构思骨架，不含宿主真实 schema 默认值；不是生产可提交数据。见文档/02-接口与版本对照.md。",
+  "topologyId": "topo-learning-summary",
+  "runMode": "run-once",
+  "nodes": [
+    { "nodeId": "trim", "capabilityId": "cap.example.trim", "config": { "tag": "trim" } },
+    { "nodeId": "summarize", "capabilityId": "cap.example.summarize", "config": { "tag": "summary" } }
+  ],
+  "edges": [
+    { "fromNodeId": "trim", "toNodeId": "summarize", "deliveryMode": "data" }
+  ],
+  "workspaceRelations": [
+    {
+      "relationId": "learning-summary-report", "nodeId": "summarize",
+      "readFields": ["task"], "writeKinds": ["summary"], "writeFields": ["summary", "handleId"]
+    }
+  ]
+}

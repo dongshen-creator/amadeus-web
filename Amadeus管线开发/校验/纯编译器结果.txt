@@ -1,0 +1,125 @@
+﻿{
+  "sourceOnly": true,
+  "checksExecuted": [
+    "existence",
+    "topology",
+    "typing",
+    "bounds",
+    "budget",
+    "grant",
+    "secret",
+    "freshness"
+  ],
+  "rows": [
+    {
+      "case": "local catalog/IR wiring matches",
+      "check": [
+        "existence",
+        "topology",
+        "typing",
+        "bounds",
+        "budget",
+        "grant",
+        "secret",
+        "freshness"
+      ]
+    },
+    {
+      "case": "missing capability",
+      "check": "existence",
+      "code": "missing-reference",
+      "path": "/input/nodes/0/capabilityId"
+    },
+    {
+      "case": "reference unpermitted in catalog",
+      "check": "grant",
+      "code": "denied",
+      "path": "/input/nodes/0/capabilityId"
+    },
+    {
+      "case": "expired grant",
+      "check": "grant",
+      "code": "grant-expired",
+      "path": "/context/grants/expiresAt"
+    },
+    {
+      "case": "conditional grant revision",
+      "check": "grant",
+      "code": "grant-revision-mismatch",
+      "path": "/context/grants/revision"
+    },
+    {
+      "case": "mirror rejects missing required field definition",
+      "check": "typing",
+      "code": "invalid-schema",
+      "path": "/input/nodes/0/outputs/0/schema"
+    },
+    {
+      "case": "mirror rejects additionalProperties on this node example",
+      "check": "typing",
+      "code": "invalid-schema",
+      "path": "/input/nodes/0/outputs/0/schema"
+    },
+    {
+      "case": "expired output selection",
+      "check": "freshness",
+      "code": "expired",
+      "path": "/input/expiresAt"
+    },
+    {
+      "case": "CAS stale revision",
+      "check": "freshness",
+      "code": "revision-mismatch",
+      "path": "/input/revision"
+    },
+    {
+      "case": "unsupported nested pipeline",
+      "check": "bounds",
+      "code": "unsupported-feature",
+      "path": "/input/nodes/0/kind"
+    },
+    {
+      "case": "wall budget beyond caps",
+      "check": "budget",
+      "code": "budget-exceeded",
+      "path": "/input/budget/maxWallMs"
+    },
+    {
+      "case": "secret in output schema",
+      "check": "secret",
+      "code": "secret-crossing",
+      "path": "/input/exports/1"
+    },
+    {
+      "case": "secret in input schema",
+      "check": "secret",
+      "code": "secret-crossing",
+      "path": "/input/exports/0"
+    },
+    {
+      "case": "classification mismatch",
+      "check": "typing",
+      "code": "classification-mismatch",
+      "path": "/input/nodes/0/inputs/0/classification"
+    },
+    {
+      "case": "tight frame budget",
+      "check": "bounds",
+      "code": "limit-exceeded",
+      "path": "/input/nodes/0/inputs/0/maxPayloadBytes"
+    },
+    {
+      "case": "stale reused version",
+      "check": "freshness",
+      "code": "version-reused",
+      "path": "/input/version"
+    },
+    {
+      "case": "no fresh approval",
+      "check": "grant",
+      "code": "grant-revision-mismatch",
+      "path": "/context/grants/revision"
+    }
+  ],
+  "note": "合成测试目录；未加载动态控制面/模型/连接器。此清单非所有检查路径的完整覆盖。"
+}

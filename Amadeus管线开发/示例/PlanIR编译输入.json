@@ -1,0 +1,151 @@
+{
+  "说明": "合成测试声明，仅用于本地纯编译器，不是生产目录或可提交的控制面；不作真实授权。基线 wire=true 的端口/分类由独立校验脚本补全。",
+  "pipeline": {
+    "kind": "pipeline",
+    "id": "pipeline.offline-summary",
+    "version": "v1",
+    "revision": 1,
+    "createdBy": "model",
+    "runMode": "run-once",
+    "expiresAt": 2000,
+    "nodes": [
+      {
+        "kind": "atomic",
+        "nodeId": "trim",
+        "capabilityId": "cap.example.trim",
+        "capabilityVersion": "v1",
+        "activation": "finite",
+        "sourceBinding": null,
+        "inputs": [
+          {
+            "direction": "in", "name": "text", "eventType": "demo.text",
+            "transport": "structured-envelope", "required": true, "purpose": "consume",
+            "maxPayloadBytes": 1024, "classification": "demo-public",
+            "schema": {
+              "type": "object", "additionalProperties": false, "required": ["text"],
+              "properties": { "text": { "type": "string", "maxLength": 256 } }
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "direction": "out", "name": "text", "eventType": "demo.text",
+            "transport": "structured-envelope",
+            "maxPayloadBytes": 1024, "classification": "demo-public",
+            "schema": {
+              "type": "object", "additionalProperties": false, "required": ["text"],
+              "properties": { "text": { "type": "string", "maxLength": 128 } }
+            }
+          }
+        ],
+        "budget": { "maxSteps": 2, "maxWallMs": 100, "maxTokens": 0 },
+        "retry": null,
+        "revision": 1
+      },
+      {
+        "kind": "atomic",
+        "nodeId": "summarize",
+        "capabilityId": "cap.example.summarize",
+        "capabilityVersion": "v1",
+        "activation": "finite",
+        "sourceBinding": null,
+        "inputs": [
+          {
+            "direction": "in", "name": "text", "eventType": "demo.text",
+            "transport": "structured-envelope", "required": true, "purpose": "consume",
+            "maxPayloadBytes": 1024, "classification": "demo-public",
+            "schema": {
+              "type": "object", "additionalProperties": false, "required": ["text"],
+              "properties": { "text": { "type": "string", "maxLength": 256 } }
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "direction": "out", "name": "summary", "eventType": "demo.summary",
+            "transport": "structured-envelope",
+            "maxPayloadBytes": 1024, "classification": "demo-public",
+            "schema": {
+              "type": "object", "additionalProperties": false, "required": ["summary"],
+              "properties": { "summary": { "type": "string", "maxLength": 128 } }
+            }
+          }
+        ],
+        "budget": { "maxSteps": 2, "maxWallMs": 100, "maxTokens": 0 },
+        "retry": null,
+        "revision": 1
+      }
+    ],
+    "edges": [
+      { "relation": "data", "from": { "nodeId": "trim", "port": "text" }, "to": { "nodeId": "summarize", "port": "text" }, "window": 1 }
+    ],
+    "portsIn": [
+      {
+        "direction": "in", "name": "text", "eventType": "demo.text", "transport": "structured-envelope",
+        "required": true, "purpose": "consume", "maxPayloadBytes": 1024, "classification": "demo-public",
+        "schema": {
+          "type": "object", "additionalProperties": false, "required": ["text"],
+          "properties": { "text": { "type": "string", "maxLength": 256 } }
+        }
+      }
+    ],
+    "portsOut": [
+      {
+        "direction": "out", "name": "summary", "eventType": "demo.summary", "transport": "structured-envelope",
+        "maxPayloadBytes": 1024, "classification": "demo-public",
+        "schema": {
+          "type": "object", "additionalProperties": false, "required": ["summary"],
+          "properties": { "summary": { "type": "string", "maxLength": 128 } }
+        }
+      }
+    ],
+    "exports": [
+      { "direction": "in", "port": "text", "nodeId": "trim", "nodePort": "text" },
+      { "direction": "out", "port": "summary", "nodeId": "summarize", "nodePort": "summary" }
+    ],
+    "workspaceRelations": [],
+    "sessionRelations": [],
+    "budget": { "maxSteps": 4, "maxWallMs": 200, "maxTokens": 0 }
+  },
+  "context": {
+    "nowMs": 1000,
+    "expectedGrantRevision": 4,
+    "grants": {
+      "principalId": "test-principal",
+      "revision": 4,
+      "expiresAt": 2000,
+      "capabilityRefs": [ { "id": "cap.example.trim", "version": "v1" }, { "id": "cap.example.summarize", "version": "v1" } ],
+      "sourceIds": [], "pipelineIds": [ "pipeline.offline-summary" ], "networkIds": [], "outputScopes": ["test-only"]
+    },
+    "baseline": { "kind": "pipeline", "id": "pipeline.offline-summary", "version": null, "revision": 0 },
+    "catalog": {
+      "pipelines": [], "sources": [],
+      "components": [
+        {
+          "category": "processing", "execution": "native", "capabilityId": "cap.example.trim",
+          "version": "v1", "expiresAt": 2000, "activations": ["finite"], "classifications": ["demo-public"],
+          "inputs": [], "outputs": [], "budget": { "maxSteps": 3, "maxWallMs": 200, "maxTokens": 0 }
+        },
+        {
+          "category": "processing", "execution": "native", "capabilityId": "cap.example.summarize",
+          "version": "v1", "expiresAt": 2000, "activations": ["finite"], "classifications": ["demo-public"],
+          "inputs": [], "outputs": [], "budget": { "maxSteps": 3, "maxWallMs": 200, "maxTokens": 0 }
+        }
+      ]
+    },
+    "classificationIds": ["demo-public"],
+    "limits": {
+      "maxAtomicNodes": 8, "maxCompositeDepth": 2, "maxFanOut": 8, "maxInputQueue": 32,
+      "maxForegroundPending": 8, "maxConcurrent": 4, "maxCandidates": 64, "maxFocusItems": 4,
+      "maxFocusBytes": 4096, "maxFrameBytes": 16384, "maxPeripheralItems": 8, "maxEnvelopeBytes": 16384,
+      "maxControlPending": 8, "maxLineageDepth": 8, "maxRunsPerLineage": 32, "maxActiveRuns": 32,
+      "maxActiveLineages": 32, "maxNetworkInstances": 16, "maxNetworkBindings": 64,
+      "maxDedupKeysPerBinding": 1024, "maxExternalJobs": 4
+    },
+    "budgetCaps": {
+      "run": { "maxSteps": 8, "maxWallMs": 500, "maxTokens": 0 },
+      "lineage": { "maxSteps": 16, "maxWallMs": 500, "maxTokens": 0, "maxDepth": 4, "maxRuns": 4, "maxExternalJobs": 0 },
+      "network": { "maxSteps": 16, "maxWallMs": 500, "maxTokens": 0, "maxActiveRuns": 4, "maxActiveLineages": 4, "maxExternalJobs": 0 }
+    }
+  }
+}

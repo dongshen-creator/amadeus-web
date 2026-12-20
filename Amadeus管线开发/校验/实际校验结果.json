@@ -1,0 +1,250 @@
+{
+  "scope": "离线组件/内存DAG/纯编译与内存交接；无真实宿主执行或外发",
+  "runtime": {
+    "node": "24.21.0",
+    "python": "3.13.3"
+  },
+  "components": {
+    "scope": "local isolated fixture; not Amadeus/Dsh integration or production safety",
+    "runtime": "v24.21.0",
+    "checks": [
+      {
+        "name": "JS 处理器：正常输入与避免改写入参",
+        "status": "local-pass"
+      },
+      {
+        "name": "JS 处理器：拒绝缺失字段、空文本、未知配置和禁带秘密标记",
+        "status": "local-pass"
+      },
+      {
+        "name": "JS/Esm 桥接：取消传播与无终态不报告完成",
+        "status": "local-pass"
+      },
+      {
+        "name": "模拟处理器卡（js-module）：可用或明确 unsupported",
+        "status": "local-pass"
+      },
+      {
+        "name": "模拟处理器卡（cli-json）：可用或明确 unsupported",
+        "status": "local-pass"
+      },
+      {
+        "name": "模拟处理器卡（mcp-tool）：可用或明确 unsupported",
+        "status": "local-pass"
+      },
+      {
+        "name": "模拟器：超时、上游取消、异常与输出预算",
+        "status": "local-pass"
+      },
+      {
+        "name": "CLI：UTF-8 JSON 子进程、非法 JSON 和异常退出",
+        "status": "local-pass"
+      },
+      {
+        "name": "结构化最小输入：JSON 可读取，节点仅用声明键",
+        "status": "local-pass"
+      },
+      {
+        "name": "内存 DAG：前驱完成才派发、最多四并发、独立分叉汇合",
+        "status": "local-pass"
+      },
+      {
+        "name": "内存 DAG：上游失败阻断下游，等待释放槽，声明 unsupported",
+        "status": "local-pass"
+      },
+      {
+        "name": "内存 DAG：失败返回失败，不算完成",
+        "status": "local-pass"
+      }
+    ],
+    "sample": {
+      "output": {
+        "text": "check: alpha",
+        "summary": "check (5 chars)"
+      }
+    }
+  },
+  "compiler": {
+    "sourceOnly": true,
+    "checksExecuted": [
+      "existence",
+      "topology",
+      "typing",
+      "bounds",
+      "budget",
+      "grant",
+      "secret",
+      "freshness"
+    ],
+    "rows": [
+      {
+        "case": "local catalog/IR wiring matches",
+        "check": [
+          "existence",
+          "topology",
+          "typing",
+          "bounds",
+          "budget",
+          "grant",
+          "secret",
+          "freshness"
+        ]
+      },
+      {
+        "case": "missing capability",
+        "check": "existence",
+        "code": "missing-reference",
+        "path": "/input/nodes/0/capabilityId"
+      },
+      {
+        "case": "reference unpermitted in catalog",
+        "check": "grant",
+        "code": "denied",
+        "path": "/input/nodes/0/capabilityId"
+      },
+      {
+        "case": "expired grant",
+        "check": "grant",
+        "code": "grant-expired",
+        "path": "/context/grants/expiresAt"
+      },
+      {
+        "case": "conditional grant revision",
+        "check": "grant",
+        "code": "grant-revision-mismatch",
+        "path": "/context/grants/revision"
+      },
+      {
+        "case": "mirror rejects missing required field definition",
+        "check": "typing",
+        "code": "invalid-schema",
+        "path": "/input/nodes/0/outputs/0/schema"
+      },
+      {
+        "case": "mirror rejects additionalProperties on this node example",
+        "check": "typing",
+        "code": "invalid-schema",
+        "path": "/input/nodes/0/outputs/0/schema"
+      },
+      {
+        "case": "expired output selection",
+        "check": "freshness",
+        "code": "expired",
+        "path": "/input/expiresAt"
+      },
+      {
+        "case": "CAS stale revision",
+        "check": "freshness",
+        "code": "revision-mismatch",
+        "path": "/input/revision"
+      },
+      {
+        "case": "unsupported nested pipeline",
+        "check": "bounds",
+        "code": "unsupported-feature",
+        "path": "/input/nodes/0/kind"
+      },
+      {
+        "case": "wall budget beyond caps",
+        "check": "budget",
+        "code": "budget-exceeded",
+        "path": "/input/budget/maxWallMs"
+      },
+      {
+        "case": "secret in output schema",
+        "check": "secret",
+        "code": "secret-crossing",
+        "path": "/input/exports/1"
+      },
+      {
+        "case": "secret in input schema",
+        "check": "secret",
+        "code": "secret-crossing",
+        "path": "/input/exports/0"
+      },
+      {
+        "case": "classification mismatch",
+        "check": "typing",
+        "code": "classification-mismatch",
+        "path": "/input/nodes/0/inputs/0/classification"
+      },
+      {
+        "case": "tight frame budget",
+        "check": "bounds",
+        "code": "limit-exceeded",
+        "path": "/input/nodes/0/inputs/0/maxPayloadBytes"
+      },
+      {
+        "case": "stale reused version",
+        "check": "freshness",
+        "code": "version-reused",
+        "path": "/input/version"
+      },
+      {
+        "case": "no fresh approval",
+        "check": "grant",
+        "code": "grant-revision-mismatch",
+        "path": "/context/grants/revision"
+      }
+    ],
+    "note": "合成测试目录；未加载动态控制面/模型/连接器。此清单非所有检查路径的完整覆盖。"
+  },
+  "memoryChain": [
+    {
+      "op": "normal",
+      "timeShift": 0,
+      "state": "local-handoff",
+      "downstreamCalls": 0,
+      "localOnly": true
+    },
+    {
+      "op": "duplicate",
+      "timeShift": 0,
+      "state": "duplicate-fixture-no-op",
+      "downstreamCalls": 0,
+      "localOnly": true
+    },
+    {
+      "op": "busy",
+      "timeShift": 0,
+      "state": "unsupported-connection",
+      "downstreamCalls": 0,
+      "localOnly": false
+    },
+    {
+      "op": "stale-expired",
+      "timeShift": 0,
+      "state": "not-admitted",
+      "downstreamCalls": 0,
+      "localOnly": false
+    },
+    {
+      "op": "secret",
+      "timeShift": 0,
+      "state": "invalid-envelope",
+      "downstreamCalls": 0,
+      "localOnly": false
+    },
+    {
+      "op": "unknown",
+      "timeShift": 0,
+      "state": "local-only-no-receipt",
+      "downstreamCalls": 0,
+      "localOnly": false
+    },
+    {
+      "op": "not-delivered-control",
+      "timeShift": 0,
+      "state": "local-only-no-receipt",
+      "downstreamCalls": 0,
+      "localOnly": false
+    },
+    {
+      "op": "normal",
+      "timeShift": 1,
+      "state": "not-admitted",
+      "downstreamCalls": 0,
+      "localOnly": false
+    }
+  ]
+}
