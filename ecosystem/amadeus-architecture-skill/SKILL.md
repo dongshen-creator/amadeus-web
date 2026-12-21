@@ -45,3 +45,15 @@ description: 为 Amadeus Router 或获授权的 DSH 会话选择、搭建、热�
 - `references/canonical-contracts-v2.md` 与 `PORTABLE-SKILL.md`：与单文件便携构筑指南同源生成的 v2 全套规范、类型、公开 API、行为语境、可信主体通道、退行/持续/投机/Watchdog 契约。
 - `references/node-and-channels.md`、`references/workspace-loop.md`、`references/pipeline-and-sessions.md`、`references/dsh-seams.md`：节点、GW、Session 与 DSH 接缝。
 - `templates/component-cli-json.md`、`templates/component-js-module.md`、`templates/topology-hooks-example.json`、`templates/topology-channel-example.json`：仅作参考。先核对 GW 实控、已采纳表达和当前端口，再决定能否复用。
+
+## 装机与 DSH 官方插件开发参考（创造模式 `dsh-doc`）
+
+将本技能或 Amadeus 插件装入 DeepSeek Harness（DSH）宿主、编写/升级 Cordis 插件、配置 MCP 或调整 Agent Preset 时，**先查阅 DSH 官方最新源码与内置创造模式技能 `dsh-doc`**，不要凭记忆假设旧版本签名（本技能当前验证基线：`DSH 0.3.0-rc.4`）：
+
+- **DSH 官方仓库**：[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)
+- **创造模式内置插件开发技能（`dsh-doc`）**：[SKILL.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/SKILL.md)
+  - [插件与 Bundle 开发流程（plugin-development.md）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/plugin-development.md)
+  - [宿主导出与配置（host-plugin.md）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/host-plugin.md)
+  - [前端 UI 与插槽注册（ui-plugin.md）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/ui-plugin.md)
+  - [Tool / Skill / Workflow 设计（tool-design.md）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md)
+- **Skills 子系统文档**：[docs/subsystems/skills.md](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md)
