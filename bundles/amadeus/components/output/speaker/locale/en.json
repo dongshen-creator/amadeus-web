@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Unique speaker output channel with leased heartbeat arbitration.",
+                 "title":  "Speaker arbitrator"
+             }
+}

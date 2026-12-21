@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Amadeus Desk Pet</title>
+  <style>
+    html,body,#root{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent !important;font-family:var(--dsh-font-family-text,"PingFang SC","Microsoft YaHei UI",system-ui,sans-serif);font-size:var(--dsh-content-font-size,14px);user-select:none}
+    .pet-wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;background:transparent !important}
+    .pet-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:transparent !important;cursor:grab}
+    .pet-stage.dragging{cursor:grabbing}
+    #pet-live2d{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:transparent !important}
+    #pet-live2d canvas{width:100%;height:100%;display:block;background:transparent !important}
+
+    /* 8-direction mouse resize hot zones (clear hit area without blocking buttons or input) */
+    .rz{position:fixed;z-index:45;background:rgba(148,163,184,.01);pointer-events:auto}
+    .rz-n{top:0;left:14px;right:14px;height:8px;cursor:ns-resize}
+    .rz-s{bottom:0;left:14px;right:14px;height:8px;cursor:ns-resize}
+    .rz-w{left:0;top:14px;bottom:14px;width:8px;cursor:ew-resize}
+    .rz-e{right:0;top:14px;bottom:14px;width:8px;cursor:ew-resize}
+    .rz-nw{top:0;left:0;width:16px;height:16px;cursor:nwse-resize}
+    .rz-ne{top:0;right:0;width:16px;height:16px;cursor:nesw-resize}
+    .rz-sw{bottom:0;left:0;width:16px;height:16px;cursor:nesw-resize}
+    .rz-se{bottom:0;right:0;width:24px;height:24px;cursor:nwse-resize;display:flex;align-items:flex-end;justify-content:flex-end;padding:4px;color:rgba(226,232,240,.85);opacity:.85;transition:opacity .18s ease}
+    .pet-wrap:hover .rz-se{opacity:1}
+
+    /* Subtle top-left drag pill: always subtly visible so user can always grab & move the Desk-Pet */
+    .pet-drag-pill{position:absolute;top:10px;left:10px;z-index:35;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.74);color:#e2e8f0;font-size:11px;cursor:grab;opacity:.75;transition:opacity .18s ease;backdrop-filter:blur(10px);pointer-events:auto}
+    .pet-drag-pill:active{cursor:grabbing}
+    .pet-wrap:hover .pet-drag-pill,.pet-drag-pill.dragging{opacity:1}
+
+    /* Top-right linear SVG micro-controls bar: always subtly visible (0.85 -> 1.0 on hover), never disappears */
+    .pet-hover{position:absolute;top:10px;right:10px;display:flex;gap:5px;opacity:.85;transition:opacity .18s ease;z-index:35;pointer-events:auto}
+    .pet-wrap:hover .pet-hover,.pet-hover:focus-within,.pet-hover.pinned{opacity:1}
+    .pet-ib{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(15,23,42,.76);color:#f1f5f9;cursor:pointer;backdrop-filter:blur(10px);transition:background .15s ease,border-color .15s ease,transform .12s ease}
+    .pet-ib:hover{background:rgba(77,107,254,.88);border-color:rgba(147,197,253,.65);transform:translateY(-1px)}
+    .pet-ib.on{background:rgba(16,185,129,.86);border-color:rgba(167,243,208,.75);color:#ffffff}
+    .pet-ib.warn{background:rgba(225,29,72,.86);border-color:rgba(253,164,175,.75);color:#ffffff}
+    .pet-ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+    /* Compact translucent bottom subtitle + input pill */
+    .pet-dock{position:relative;z-index:30;margin:0 12px 12px;padding:8px 10px;border-radius:14px;background:rgba(15,23,42,.80);color:#f8fafc;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(2,6,23,.28);pointer-events:auto;user-select:text}
+    .pet-meta{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:.75em;color:#94a3b8}
+    .pet-dot{width:7px;height:7px;border-radius:999px;background:#38bdf8;flex:none}
+    .pet-dot.speak{background:#34d399}
+    .pet-dot.listen{background:#60a5fa}
+    .pet-badge{font-size:.79em;color:#93c5fd;margin-bottom:4px;display:none}
+    .pet-user{font-size:.79em;color:#cbd5e1;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+    .pet-sub{font-size:.89em;line-height:1.48;max-height:60px;overflow-y:auto;margin-bottom:6px;color:#f1f5f9;word-break:break-word}
+    .pet-form{display:flex;gap:6px;align-items:center}
+    .pet-input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);outline:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 11px;font-size:.89em;user-select:text}
+    .pet-input:focus{border-color:rgba(147,197,253,.75);background:rgba(255,255,255,.16)}
+    .pet-input::placeholder{color:rgba(226,232,240,.65)}
+  </style>
+</head>
+<body>
+  <div class="pet-wrap" id="petWrap">
+    <!-- 8-direction mouse resize hot zones -->
+    <div class="rz rz-n" data-edge="top"></div>
+    <div class="rz rz-s" data-edge="bottom"></div>
+    <div class="rz rz-w" data-edge="left"></div>
+    <div class="rz rz-e" data-edge="right"></div>
+    <div class="rz rz-nw" data-edge="nw"></div>
+    <div class="rz rz-ne" data-edge="ne"></div>
+    <div class="rz rz-sw" data-edge="sw"></div>
+    <div class="rz rz-se" data-edge="se" title="拖拽缩放桌宠尺寸">
+      <svg class="pet-ic" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M15 21l6-6M9 21l12-12"/></svg>
+    </div>
+
+    <div class="pet-stage" id="petStage"><div id="pet-live2d"></div></div>
+
+    <div class="pet-drag-pill" id="petDragPill" title="按住拖动独立悬浮窗">
+      <svg class="pet-ic" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"/></svg>
+      <span>拖动</span>
+    </div>
+
+    <div class="pet-hover" id="petHoverBar">
+      <button type="button" class="pet-ib" id="petMicBtn" title="开关语音通话">
+        <svg class="pet-ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button type="button" class="pet-ib" id="petCamBtn" title="开关摄像头常驻视觉">
+        <svg class="pet-ic" viewBox="0 0 24 24"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3z"/></svg>
+      </button>
+      <button type="button" class="pet-ib" id="petScreenBtn" title="开关屏幕观察">
+        <svg class="pet-ic" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+      </button>
+      <button type="button" class="pet-ib on" id="petTtsBtn" title="语音朗读开关（与主面板联动）">
+        <svg class="pet-ic" id="petTtsIcon" viewBox="0 0 24 24"><path d="M5 9.5h3.5L13 5.5v13l-4.5-4H5z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+      <button type="button" class="pet-ib" id="petDndBtn" title="开关免打扰">
+        <svg class="pet-ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>
+      </button>
+      <button type="button" class="pet-ib" id="petMainBtn" title="返回 Amadeus 主面板">
+        <svg class="pet-ic" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+      </button>
+      <button type="button" class="pet-ib" id="petCloseBtn" title="关闭独立桌宠">
+        <svg class="pet-ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="pet-dock" id="petDock">
+      <div class="pet-meta">
+        <span class="pet-dot" id="petDot"></span>
+        <span id="petStatusLabel">Amadeus · 在场</span>
+      </div>
+      <div class="pet-badge" id="petNotice"></div>
+      <div class="pet-user" id="petUserSub"></div>
+      <div class="pet-sub" id="petSub">我在。</div>
+      <form class="pet-form" id="petForm">
+        <input class="pet-input" id="petInput" type="text" placeholder="说点什么，与主界面实时同步..." autocomplete="off" />
+        <button type="submit" class="pet-ib" title="发送" style="width:28px;height:28px">
+          <svg class="pet-ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 12l16-8-6 16-3-6z"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ORIGIN = window.location.origin && window.location.origin.startsWith('http')
+        ? window.location.origin
+        : 'http://127.0.0.1:18420';
+      const BASE = ORIGIN + '/amadeus-studio';
+      const CLIENT_ID = 'pet-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+
+      const stageEl = document.getElementById('petStage');
+      const dragPillEl = document.getElementById('petDragPill');
+      const hostEl = document.getElementById('pet-live2d');
+      const hoverBar = document.getElementById('petHoverBar');
+      const dockEl = document.getElementById('petDock');
+      const dotEl = document.getElementById('petDot');
+      const statusEl = document.getElementById('petStatusLabel');
+      const userSubEl = document.getElementById('petUserSub');
+      const subEl = document.getElementById('petSub');
+      const noticeEl = document.getElementById('petNotice');
+      const formEl = document.getElementById('petForm');
+      const inputEl = document.getElementById('petInput');
+      const micBtn = document.getElementById('petMicBtn');
+      const camBtn = document.getElementById('petCamBtn');
+      const screenBtn = document.getElementById('petScreenBtn');
+      const ttsBtn = document.getElementById('petTtsBtn');
+      const ttsIcon = document.getElementById('petTtsIcon');
+      const dndBtn = document.getElementById('petDndBtn');
+      const mainBtn = document.getElementById('petMainBtn');
+      const closeBtn = document.getElementById('petCloseBtn');
+
+      let model = null;
+      let pixiApp = null;
+      let live2dBooted = false;
+      let pendingAvatarAction = null;
+      let appliedActionCount = 0;
+      let lastExpression = 'neutral';
+      let lastMotion = 'neutral';
+      let localAnalyser = null;
+      let localAnalyserBuf = null;
+      let remoteSpeaking = false;
+      let remoteMouthLevel = 0;
+      let remoteMouthUpdatedAt = 0;
+      let remoteVoiceStateEvents = 0;
+      let smoothedMouth = 0;
+      let maxMouthOpenYSeen = 0;
+      let mouthNonZeroFrames = 0;
+      let live2dTickerFrames = 0;
+      let dragCallsCount = 0;
+      let resizeCallsCount = 0;
+      let petTtsPlayedCount = 0;
+      let petTtsDedupBlockedCount = 0;
+      const petConsoleErrors = [];
+      const petPlayedUtteranceKeys = new Map();
+      const petPlayedTextHashes = new Map();
+      let currentGen = 1;
+
+      window.addEventListener('error', (ev) => {
+        petConsoleErrors.push(String(ev && ev.message ? ev.message : 'window-error').slice(0, 160));
+        if (petConsoleErrors.length > 20) petConsoleErrors.shift();
+      });
+
+      function postNativeHostMessage(msg) {
+        /* Route cleanly through pywebview's EdgeWebView2 WebMessageReceived API (window.pywebview.api)
+           instead of raw chrome.webview.postMessage so pywebview.on_script_notify never throws! */
+        try {
+          const api = window.pywebview && window.pywebview.api;
+          if (!api || !msg || !msg.type) return false;
+          if (msg.type === 'start_drag' && typeof api.start_drag === 'function') { void api.start_drag(); return true; }
+          if (msg.type === 'start_resize' && typeof api.start_resize === 'function') { void api.start_resize(msg.edge || 'se'); return true; }
+          if (msg.type === 'stop_bounds_op' && typeof api.stop_bounds_op === 'function') { void api.stop_bounds_op(); return true; }
+          if (msg.type === 'focus_window' && typeof api.focus_window === 'function') { void api.focus_window(); return true; }
+          if (msg.type === 'scale_by' && typeof api.scale_by === 'function') { void api.scale_by(msg.dw || 0, msg.dh || 0); return true; }
+          if (msg.type === 'close' && typeof api.close === 'function') { void api.close(); return true; }
+        } catch {}
+        return false;
+      }
+      let lastActionId = '';
+      let audioOwnerClientId = null;
+      let videoActive = false;
+      let screenActive = false;
+      let ttsEnabled = true;
+      let dndActive = false;
+      let micActive = false;
+      let micStream = null;
+      let micProc = null;
+      let micSrc = null;
+      let micZeroGain = null;
+      let micWs = null;
+      let audioCtx = null;
+      let ttsQueue = [];
+      let ttsPlaying = false;
+      let workerRunId = 0;
+      let stopEpoch = 0;
+      let activeSource = null;
+      let activeAudioEl = null;
+      let streamingUtteranceId = null;
+      let streamingDeltaBuf = '';
+
+      function setStatus(mode, label) {
+        dotEl.className = 'pet-dot' + (mode ? ' ' + mode : '');
+        statusEl.textContent = label || 'Amadeus · 在场';
+      }
+
+      function updateButtonStates() {
+        micBtn.classList.toggle('warn', micActive);
+        camBtn.classList.toggle('on', videoActive);
+        screenBtn.classList.toggle('on', screenActive);
+        ttsBtn.classList.toggle('on', ttsEnabled);
+        ttsIcon.innerHTML = ttsEnabled
+          ? '<path d="M5 9.5h3.5L13 5.5v13l-4.5-4H5z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'
+          : '<path d="M5 9.5h3.5L13 5.5v13l-4.5-4H5z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>';
+        dndBtn.classList.toggle('on', dndActive);
+        hoverBar.classList.toggle('pinned', micActive || videoActive || screenActive);
+      }
+
+      /* Prevent controls & bottom chat dock from ever initiating window drag */
+      [hoverBar, dockEl].forEach((el) => {
+        el.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        el.addEventListener('mousedown', (ev) => ev.stopPropagation());
+      });
+      inputEl.addEventListener('pointerdown', (ev) => {
+        ev.stopPropagation();
+        if (!document.hasFocus()) {
+          if (!postNativeHostMessage({ type: 'focus_window' })) {
+            if (window.pywebview && window.pywebview.api && window.pywebview.api.focus_window) {
+              void window.pywebview.api.focus_window();
+            }
+          }
+        }
+        setTimeout(() => { try { inputEl.focus(); } catch {} }, 0);
+      });
+
+      /* Native Win32 120Hz cursor-tracking drag & 8-edge resize via WebView2 postMessage (0ms UI thread) + pywebview.api fallback */
+      let activeDrag = null;
+      let rafPending = false;
+      let latestBounds = null;
+
+      function flushBounds() {
+        rafPending = false;
+        if (!latestBounds || !window.pywebview || !window.pywebview.api || !window.pywebview.api.set_bounds) return;
+        const b = latestBounds;
+        latestBounds = null;
+        void window.pywebview.api.set_bounds(b.x, b.y, b.width, b.height);
+      }
+
+      function scheduleBounds(b) {
+        latestBounds = b;
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(flushBounds);
+        }
+      }
+
+      async function beginPointerBoundsOp(ev, mode, edge) {
+        if (ev.button !== 0) return;
+        const api = window.pywebview && window.pywebview.api;
+        if (mode === 'drag') {
+          dragCallsCount += 1;
+          stageEl.classList.add('dragging');
+          if (api && typeof api.start_drag === 'function') {
+            ev.preventDefault();
+            try {
+              const r = await api.start_drag();
+              if (r && r.ok) return;
+            } catch {}
+          }
+        } else if (mode === 'resize') {
+          resizeCallsCount += 1;
+          if (api && typeof api.start_resize === 'function') {
+            ev.preventDefault();
+            try {
+              const r = await api.start_resize(edge || 'se');
+              if (r && r.ok) return;
+            } catch {}
+          }
+        }
+        if (!api || typeof api.get_bounds !== 'function') return;
+        const start = await api.get_bounds();
+        if (!start || !start.ok) return;
+        const dpr = window.devicePixelRatio || 1;
+        activeDrag = {
+          mode,
+          edge: edge || '',
+          startScreenX: ev.screenX,
+          startScreenY: ev.screenY,
+          dpr,
+          x: start.x,
+          y: start.y,
+          w: start.width,
+          h: start.height,
+        };
+      }
+
+      const handleDragStart = (ev) => {
+        if (ev.target && (ev.target.closest('.pet-hover') || ev.target.closest('.pet-dock') || ev.target.closest('.rz'))) {
+          return;
+        }
+        void beginPointerBoundsOp(ev, 'drag', '');
+      };
+      stageEl.addEventListener('pointerdown', handleDragStart);
+      if (dragPillEl) dragPillEl.addEventListener('pointerdown', (ev) => {
+        ev.stopPropagation();
+        void beginPointerBoundsOp(ev, 'drag', '');
+      });
+
+      document.querySelectorAll('.rz').forEach((el) => {
+        el.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const edge = el.getAttribute('data-edge') || 'se';
+          void beginPointerBoundsOp(ev, 'resize', edge);
+        });
+      });
+
+      window.addEventListener('pointermove', (ev) => {
+        /* Real-time Live2D eye/head gaze tracking (independent of autoInteract) */
+        if (model && typeof model.focus === 'function' && !activeDrag) {
+          try { model.focus(ev.clientX, ev.clientY); } catch {}
+        }
+        if (!activeDrag) return;
+        const dx = (ev.screenX - activeDrag.startScreenX) * (activeDrag.dpr || 1);
+        const dy = (ev.screenY - activeDrag.startScreenY) * (activeDrag.dpr || 1);
+        if (activeDrag.mode === 'drag') {
+          scheduleBounds({
+            x: activeDrag.x + dx,
+            y: activeDrag.y + dy,
+            width: activeDrag.w,
+            height: activeDrag.h,
+          });
+          return;
+        }
+        const edge = activeDrag.edge;
+        let nx = activeDrag.x;
+        let ny = activeDrag.y;
+        let nw = activeDrag.w;
+        let nh = activeDrag.h;
+        if (edge.includes('e') || edge === 'right') nw = Math.max(240, activeDrag.w + dx);
+        if (edge.includes('s') || edge === 'bottom') nh = Math.max(300, activeDrag.h + dy);
+        if (edge.includes('w') || edge === 'left') {
+          const nextW = Math.max(240, activeDrag.w - dx);
+          nx = activeDrag.x + (activeDrag.w - nextW);
+          nw = nextW;
+        }
+        if (edge.includes('n') || edge === 'top') {
+          const nextH = Math.max(300, activeDrag.h - dy);
+          ny = activeDrag.y + (activeDrag.h - nextH);
+          nh = nextH;
+        }
+        scheduleBounds({ x: nx, y: ny, width: nw, height: nh });
+      });
+
+      const endPointerBoundsOp = () => {
+        stageEl.classList.remove('dragging');
+        postNativeHostMessage({ type: 'stop_bounds_op' });
+        if (!activeDrag) return;
+        activeDrag = null;
+      };
+      window.addEventListener('pointerup', endPointerBoundsOp);
+      window.addEventListener('pointercancel', endPointerBoundsOp);
+
+      stageEl.addEventListener('wheel', (ev) => {
+        ev.preventDefault();
+        const step = ev.deltaY < 0 ? 36 : -36;
+        if (!postNativeHostMessage({ type: 'scale_by', dw: step, dh: Math.round(step * 1.3) })) {
+          if (window.pywebview && window.pywebview.api && window.pywebview.api.scale_by) {
+            void window.pywebview.api.scale_by(step, Math.round(step * 1.3));
+          }
+        }
+      }, { passive: false });
+
+      /* Register with backend leased single-path audio arbitrator (never starves main UI on exit) */
+      async function claimAudio(force) {
+        try {
+          const r = await fetch(BASE + '/api/audio/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clientId: CLIENT_ID, role: 'pet', force: Boolean(force) }),
+          });
+          const j = await r.json();
+          if (j && j.ok) audioOwnerClientId = j.audioOwnerClientId || null;
+        } catch {}
+      }
+      function releaseAudio() {
+        try {
+          const body = JSON.stringify({ clientId: CLIENT_ID });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(BASE + '/api/audio/release', new Blob([body], { type: 'application/json' }));
+          } else {
+            void fetch(BASE + '/api/audio/release', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).catch(() => {});
+          }
+        } catch {}
+      }
+      window.addEventListener('beforeunload', releaseAudio);
+      void claimAudio(false);
+      setInterval(() => {
+        if (audioOwnerClientId === CLIENT_ID) void claimAudio(false);
+      }, 8000);
+
+      function reportPetTtsStage(entry) {
+        try {
+          void fetch(BASE + '/api/tts/diagnostics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clientId: CLIENT_ID, role: 'pet', ...(entry || {}) }),
+          }).catch(() => {});
+        } catch {}
+      }
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctor = window.AudioContext || window.webkitAudioContext;
+          if (Ctor) audioCtx = new Ctor();
+        }
+        return audioCtx;
+      }
+
+      function stopPetTts(nextGen, fromServer) {
+        stopEpoch += 1;
+        workerRunId += 1;
+        if (fromServer && typeof nextGen === 'number' && nextGen > currentGen) currentGen = nextGen;
+        ttsQueue.length = 0;
+        if (activeSource) {
+          try { activeSource.stop(); } catch {}
+          activeSource = null;
+        }
+        if (activeAudioEl) {
+          try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch {}
+          activeAudioEl = null;
+        }
+        ttsPlaying = false;
+        setStatus(micActive ? 'listen' : '', micActive ? 'Amadeus · 聆听中' : 'Amadeus · 在场');
+      }
+
+      function playPetHtmlAudioFallback(buf, item) {
+        return new Promise((resolve) => {
+          try {
+            const url = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
+            const el = new Audio(url);
+            activeAudioEl = el;
+            setStatus('speak', 'Amadeus · 说话中');
+            const done = (ok) => {
+              if (activeAudioEl === el) activeAudioEl = null;
+              try { URL.revokeObjectURL(url); } catch {}
+              if (ok) reportPetTtsStage({ stage: 'playEnd', utteranceId: item.utteranceId, index: item.index, detail: 'pet-html-audio-fallback' });
+              resolve();
+            };
+            el.onended = () => done(true);
+            el.onerror = () => done(false);
+            void el.play().catch(() => done(false));
+          } catch { resolve(); }
+        });
+      }
+
+      async function drainPetTts() {
+        if (ttsPlaying) return;
+        ttsPlaying = true;
+        const myRunId = ++workerRunId;
+        try {
+          while (ttsQueue.length > 0 && myRunId === workerRunId) {
+            const item = ttsQueue.shift();
+            if (!item || item.stopEpoch !== stopEpoch || !ttsEnabled) continue;
+            const ctxA = ensureAudioCtx();
+            if (ctxA && ctxA.state === 'suspended') {
+              try { await Promise.race([ctxA.resume(), new Promise((r) => setTimeout(r, 800))]); } catch {}
+            }
+            const r = await fetch(BASE + '/api/tts/stream', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                text: item.text,
+                utteranceId: item.utteranceId || undefined,
+                index: typeof item.index === 'number' ? item.index : 0,
+                speechLanguage: item.speechLanguage || undefined,
+                generation: item.generation,
+              }),
+            });
+            if (!r.ok || item.stopEpoch !== stopEpoch) {
+              reportPetTtsStage({ stage: 'drop', utteranceId: item.utteranceId, index: item.index, dropReason: `pet-http-${r.status}` });
+              continue;
+            }
+            const buf = await r.arrayBuffer();
+            if (!buf || !buf.byteLength || item.stopEpoch !== stopEpoch) continue;
+            if (!ctxA || ctxA.state === 'suspended') {
+              await playPetHtmlAudioFallback(buf, item);
+              continue;
+            }
+            try {
+              const decoded = await ctxA.decodeAudioData(buf.slice(0));
+              if (item.stopEpoch !== stopEpoch) continue;
+              const durMs = Math.max(400, Math.round((decoded.duration || 1) * 1000));
+              reportPetTtsStage({ stage: 'playStart', utteranceId: item.utteranceId, index: item.index, ms: durMs });
+              void fetch(BASE + '/api/audio/echo-ref', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ speechText: item.text, subtitleText: item.subtitleText || item.text, durationMs: durMs }),
+              }).catch(() => {});
+              setStatus('speak', 'Amadeus · 说话中');
+              await new Promise((resolve) => {
+                const src = ctxA.createBufferSource();
+                src.buffer = decoded;
+                if (!localAnalyser) {
+                  localAnalyser = ctxA.createAnalyser();
+                  localAnalyser.fftSize = 256;
+                  localAnalyserBuf = new Uint8Array(localAnalyser.fftSize);
+                }
+                src.connect(localAnalyser);
+                localAnalyser.connect(ctxA.destination);
+                activeSource = src;
+                petTtsPlayedCount += 1;
+                const safety = setTimeout(() => { try { src.stop(); } catch {} resolve(); }, Math.max(5500, durMs + 5500));
+                src.onended = () => {
+                  clearTimeout(safety);
+                  if (activeSource === src) activeSource = null;
+                  reportPetTtsStage({ stage: 'playEnd', utteranceId: item.utteranceId, index: item.index });
+                  resolve();
+                };
+                src.start(0);
+              });
+            } catch {
+              await playPetHtmlAudioFallback(buf, item);
+            }
+          }
+        } catch (err) {
+          reportPetTtsStage({ stage: 'drop', dropReason: `pet-drain-error:${err && err.message ? err.message : err}` });
+        } finally {
+          if (myRunId === workerRunId) {
+            ttsPlaying = false;
+            setStatus(micActive ? 'listen' : '', micActive ? 'Amadeus · 聆听中' : 'Amadeus · 在场');
+          }
+        }
+      }
+
+      function normalizePetSpeechKey(txt) {
+        return String(txt || '').toLowerCase().replace(/[\s，,。！？!?；;、:："“”'‘’()（）\[\]【】~…—\-]+/g, '').trim();
+      }
+
+      function checkPetIdempotentDedup(item) {
+        const now = Date.now();
+        for (const [k, ts] of petPlayedUtteranceKeys.entries()) {
+          if (now - ts > 30000) petPlayedUtteranceKeys.delete(k);
+        }
+        for (const [k, ts] of petPlayedTextHashes.entries()) {
+          if (now - ts > 12000) petPlayedTextHashes.delete(k);
+        }
+        if (item.utteranceId) {
+          const uKey = `${item.utteranceId}:${typeof item.index === 'number' ? item.index : 0}`;
+          if (petPlayedUtteranceKeys.has(uKey)) return { duplicate: true, reason: 'utterance-clause-dedup' };
+          petPlayedUtteranceKeys.set(uKey, now);
+        }
+        const norm = normalizePetSpeechKey(item.text);
+        if (norm) {
+          const prevTs = petPlayedTextHashes.get(norm);
+          if (typeof prevTs === 'number' && now - prevTs <= 12000) {
+            return { duplicate: true, reason: 'short-window-text-dedup' };
+          }
+          petPlayedTextHashes.set(norm, now);
+        }
+        return { duplicate: false };
+      }
+
+      function maybeSpeakOnPet(item, ownerId) {
+        if (!ttsEnabled) return;
+        const effectiveOwner = ownerId || audioOwnerClientId;
+        if (effectiveOwner && effectiveOwner !== CLIENT_ID) return;
+        if (!item || !item.text) return;
+        const dup = checkPetIdempotentDedup(item);
+        if (dup.duplicate) {
+          petTtsDedupBlockedCount += 1;
+          reportPetTtsStage({ stage: 'drop', utteranceId: item.utteranceId || null, index: item.index || 0, dropReason: `pet-${dup.reason}` });
+          return;
+        }
+        reportPetTtsStage({ stage: 'enqueue', utteranceId: item.utteranceId || null, index: item.index || 0 });
+        ttsQueue.push({ ...item, stopEpoch });
+        void drainPetTts();
+      }
+
+      /* Interactive SVG button handlers (100% live backend calls) */
+      camBtn.addEventListener('click', async () => {
+        const next = !videoActive;
+        videoActive = next;
+        updateButtonStates();
+        try {
+          const url = next ? BASE + '/api/sensory/video/start' : BASE + '/api/sensory/video/stop';
+          const r = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(next ? { intervalMs: 2000, cameraIndex: 0 } : { reason: 'pet-stop-video' }),
+          });
+          const j = await r.json().catch(() => null);
+          videoActive = Boolean(j && j.videoActive);
+        } catch {
+          videoActive = false;
+        }
+        updateButtonStates();
+      });
+
+      screenBtn.addEventListener('click', async () => {
+        const next = !screenActive;
+        screenActive = next;
+        updateButtonStates();
+        try {
+          const url = next ? BASE + '/api/sensory/screen/start' : BASE + '/api/sensory/screen/stop';
+          const r = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(next ? { intervalMs: 3500 } : { reason: 'pet-stop-screen' }),
+          });
+          const j = await r.json().catch(() => null);
+          screenActive = Boolean(j && j.screenActive);
+        } catch {
+          screenActive = false;
+        }
+        updateButtonStates();
+      });
+
+      ttsBtn.addEventListener('click', async () => {
+        ttsEnabled = !ttsEnabled;
+        updateButtonStates();
+        if (!ttsEnabled) stopPetTts(currentGen + 1);
+        try {
+          await fetch(BASE + '/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ttsEnabled }),
+          });
+        } catch {}
+      });
+
+      dndBtn.addEventListener('click', async () => {
+        dndActive = !dndActive;
+        updateButtonStates();
+        try {
+          await fetch(BASE + '/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ doNotDisturb: dndActive }),
+          });
+        } catch {}
+      });
+
+      mainBtn.addEventListener('click', async () => {
+        try {
+          await fetch(BASE + '/api/ui/focus-main', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        } catch {}
+      });
+
+      closeBtn.addEventListener('click', () => {
+        stopPetMic();
+        fetch(BASE + '/api/pet/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+        if (window.pywebview && window.pywebview.api && window.pywebview.api.close) {
+          window.pywebview.api.close();
+        } else {
+          window.close();
+        }
+      });
+
+      function encodeFloatToPcm16Base64(floatSamples) {
+        const buf = new ArrayBuffer(floatSamples.length * 2);
+        const view = new DataView(buf);
+        for (let i = 0; i < floatSamples.length; i += 1) {
+          const c = Math.max(-1, Math.min(1, floatSamples[i]));
+          view.setInt16(i * 2, c < 0 ? c * 0x8000 : c * 0x7fff, true);
+        }
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x4000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x4000));
+        }
+        return btoa(bin);
+      }
+
+      function downsampleTo16kBoxLinear(input, inputRate) {
+        const ratio = Math.max(1, (inputRate || 48000) / 16000);
+        const outLen = Math.max(1, Math.floor(input.length / ratio));
+        const out = new Float32Array(outLen);
+        for (let i = 0; i < outLen; i += 1) {
+          const sIdx = Math.floor(i * ratio);
+          const eIdx = Math.min(input.length, Math.ceil((i + 1) * ratio));
+          let acc = 0;
+          let cnt = 0;
+          for (let j = sIdx; j < eIdx; j += 1) { acc += input[j]; cnt += 1; }
+          out[i] = cnt > 0 ? acc / cnt : input[Math.min(input.length - 1, sIdx)];
+        }
+        return out;
+      }
+
+      let micToken = 0;
+
+      function stopPetMic() {
+        micToken += 1;
+        micActive = false;
+        if (micWs) { try { micWs.close(); } catch {} micWs = null; }
+        if (micProc) { try { micProc.disconnect(); } catch {} micProc = null; }
+        if (micZeroGain) { try { micZeroGain.disconnect(); } catch {} micZeroGain = null; }
+        if (micSrc) { try { micSrc.disconnect(); } catch {} micSrc = null; }
+        if (micStream) { try { micStream.getTracks().forEach((t) => t.stop()); } catch {} micStream = null; }
+        updateButtonStates();
+        setStatus('', 'Amadeus · 在场');
+      }
+
+      async function startPetMic() {
+        if (micActive) return;
+        const myMicToken = ++micToken;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        try {
+          /* #7: Unlock AudioContext synchronously in user click gesture before awaiting getUserMedia. */
+          const ctxA = ensureAudioCtx();
+          if (!ctxA) return;
+          if (ctxA.state === 'suspended') { try { void ctxA.resume(); } catch {} }
+          await claimAudio(true);
+          if (myMicToken !== micToken) return;
+          if (!ttsEnabled) {
+            ttsEnabled = true;
+            void fetch(BASE + '/api/settings', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ttsEnabled: true }),
+            }).catch(() => {});
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          if (myMicToken !== micToken) {
+            try { stream.getTracks().forEach((t) => t.stop()); } catch {}
+            return;
+          }
+          if (ctxA.state === 'suspended') { try { await ctxA.resume(); } catch {} }
+          if (myMicToken !== micToken) {
+            try { stream.getTracks().forEach((t) => t.stop()); } catch {}
+            return;
+          }
+          micStream = stream;
+          micActive = true;
+          updateButtonStates();
+          setStatus('listen', 'Amadeus · 聆听中');
+
+          const wsUrl = ORIGIN.replace(/^http/, 'ws') + '/amadeus-studio/ws/audio-stream';
+          try {
+            const ws = new WebSocket(wsUrl);
+            ws.onmessage = (ev) => {
+              try {
+                const m = JSON.parse(String(ev.data));
+                if (m && m.echoFiltered === true) return;
+                const liveText = (m.committed || '') + (m.interimText || m.partial || '');
+                if (liveText) {
+                  userSubEl.style.display = 'block';
+                  userSubEl.textContent = '你：' + liveText;
+                }
+                if (m.type === 'asr_flushed' && m.committed && m.committed.trim().length >= 2) {
+                  void sendPetChat(m.committed.trim());
+                }
+              } catch {}
+            };
+            micWs = ws;
+          } catch {}
+
+          const src = ctxA.createMediaStreamSource(stream);
+          const proc = ctxA.createScriptProcessor(4096, 1, 1);
+          const zero = ctxA.createGain();
+          zero.gain.value = 0;
+          const inRate = ctxA.sampleRate || 48000;
+          let chunks = [];
+          let samples = 0;
+          let preRoll = [];
+          let preRollSamples = 0;
+          let lastPush = Date.now();
+          let lastSpeech = 0;
+          let hasSpeech = false;
+          const sendPetBufferedPcm = (rmsVal) => {
+            if (samples <= 0) return Promise.resolve();
+            const merged = new Float32Array(samples);
+            let off = 0;
+            for (const c of chunks) { merged.set(c, off); off += c.length; }
+            chunks = [];
+            samples = 0;
+            const payload = {
+              type: 'audio_chunk',
+              sessionId: 'pet-mic-stream',
+              generation: currentGen,
+              sampleRate: 16000,
+              rms: rmsVal,
+              pcmBase64: encodeFloatToPcm16Base64(merged),
+            };
+            if (micWs && micWs.readyState === 1) {
+              micWs.send(JSON.stringify(payload));
+              return Promise.resolve();
+            }
+            return fetch(BASE + '/api/asr/stream/chunk', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            }).catch(() => {});
+          };
+          proc.onaudioprocess = (ev) => {
+            if (!micActive || myMicToken !== micToken) return;
+            const inp = ev.inputBuffer.getChannelData(0);
+            let sum = 0;
+            for (let i = 0; i < inp.length; i += 1) sum += inp[i] * inp[i];
+            const rms = Math.sqrt(sum / inp.length);
+            const down = downsampleTo16kBoxLinear(inp, inRate);
+            const now = Date.now();
+            const gate = ttsPlaying ? 0.024 : 0.012;
+            if (rms >= gate) {
+              if (!hasSpeech && preRoll.length > 0) {
+                for (const pre of preRoll) { chunks.push(pre); samples += pre.length; }
+                preRoll = [];
+                preRollSamples = 0;
+              }
+              lastSpeech = now;
+              hasSpeech = true;
+            } else if (hasSpeech && lastSpeech > 0 && now - lastSpeech >= 700) {
+              hasSpeech = false;
+              const doFlush = () => {
+                if (micWs && micWs.readyState === 1) {
+                  micWs.send(JSON.stringify({ type: 'flush', sessionId: 'pet-mic-stream' }));
+                } else {
+                  fetch(BASE + '/api/asr/stream/flush', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: 'pet-mic-stream' }),
+                  }).then((r) => r.json()).then((d) => {
+                    if (d && d.echoFiltered !== true && d.committed && d.committed.trim().length >= 2) {
+                      void sendPetChat(d.committed.trim());
+                    }
+                  }).catch(() => {});
+                }
+              };
+              if (samples >= 1600) void sendPetBufferedPcm(rms).then(doFlush);
+              else doFlush();
+            }
+            if (hasSpeech) {
+              chunks.push(down);
+              samples += down.length;
+            } else {
+              preRoll.push(down);
+              preRollSamples += down.length;
+              while (preRollSamples > 8800 && preRoll.length > 1) {
+                const drop = preRoll.shift();
+                if (drop) preRollSamples -= drop.length;
+              }
+            }
+            if (now - lastPush >= 480 && samples >= 4800 && hasSpeech) {
+              lastPush = now;
+              void sendPetBufferedPcm(rms);
+            }
+          };
+          src.connect(proc);
+          proc.connect(zero);
+          zero.connect(ctxA.destination);
+          micSrc = src;
+          micProc = proc;
+          micZeroGain = zero;
+        } catch {
+          stopPetMic();
+        }
+      }
+
+      micBtn.addEventListener('click', () => {
+        if (micActive) stopPetMic();
+        else void startPetMic();
+      });
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      function fitLive2d() {
+        if (!model) return;
+        const w = hostEl.clientWidth || 340;
+        const h = hostEl.clientHeight || 420;
+        const natW = model.internalModel ? model.internalModel.width : model.width || 600;
+        const natH = model.internalModel ? model.internalModel.height : model.height || 900;
+        const scale = Math.min((w * 0.94) / natW, (h * 0.94) / natH);
+        model.scale.set(scale);
+        model.anchor.set(0.5, 0.5);
+        model.position.set(w * 0.5, h * 0.46);
+      }
+
+      async function bootLive2d(modelFile) {
+        try {
+          if (!window.PIXI) await loadScript(BASE + '/api/avatar-assets/vendor/pixi.min.js');
+          if (!window.Live2DCubismCore) await loadScript(BASE + '/api/avatar-assets/vendor/live2dcubismcore.min.js');
+          if (!window.PIXI?.live2d) await loadScript(BASE + '/api/avatar-assets/vendor/cubism4.min.js');
+          pixiApp = new window.PIXI.Application({
+            backgroundAlpha: 0,
+            transparent: true,
+            premultipliedAlpha: true,
+            antialias: true,
+            autoDensity: true,
+            resolution: Math.min(window.devicePixelRatio || 1, 2),
+            resizeTo: hostEl,
+          });
+          hostEl.innerHTML = '';
+          hostEl.appendChild(pixiApp.view);
+          model = await window.PIXI.live2d.Live2DModel.from(
+            BASE + '/api/avatar-assets/model/' + encodeURIComponent(modelFile),
+            { autoInteract: false },
+          );
+          pixiApp.stage.addChild(model);
+          live2dBooted = true;
+          fitLive2d();
+          if (typeof ResizeObserver === 'function') {
+            new ResizeObserver(() => fitLive2d()).observe(hostEl);
+          }
+          window.addEventListener('resize', fitLive2d);
+
+          /* Native Cubism 4 lip-sync hook: wrap internalModel.update (same proven commit phase as Main UI client.js)
+             so ParamMouthOpenY is NEVER overwritten by idle motion, while preserving authentic native breathing & expressions. */
+          let lastMouthDriven = false;
+          const computeLiveMouthTarget = () => {
+            const nowMs = Date.now();
+            const tSec = nowMs / 1000;
+            if (ttsPlaying && localAnalyser && localAnalyserBuf) {
+              localAnalyser.getByteTimeDomainData(localAnalyserBuf);
+              let sumSq = 0;
+              for (let i = 0; i < localAnalyserBuf.length; i += 1) {
+                const v = (localAnalyserBuf[i] - 128) / 128;
+                sumSq += v * v;
+              }
+              const rms = Math.sqrt(sumSq / localAnalyserBuf.length);
+              return { active: true, target: Math.min(1, Math.max(0, rms * 4.8)) };
+            }
+            if (remoteSpeaking && nowMs - remoteMouthUpdatedAt < 3000) {
+              const lvl = remoteMouthLevel > 0.015
+                ? Math.min(1, remoteMouthLevel)
+                : Math.min(0.85, Math.max(0.08, 0.42 + 0.34 * Math.sin(tSec * 14.5) * Math.cos(tSec * 5.3)));
+              return { active: true, target: lvl };
+            }
+            if (remoteSpeaking && nowMs - remoteMouthUpdatedAt >= 3000) {
+              remoteSpeaking = false;
+              remoteMouthLevel = 0;
+            }
+            return { active: false, target: 0 };
+          };
+
+          const applyMouthToCore = (core) => {
+            if (!core) return;
+            const { active, target } = computeLiveMouthTarget();
+            smoothedMouth = active ? smoothedMouth * 0.45 + target * 0.55 : 0;
+            if (active && smoothedMouth > 0.01) {
+              mouthNonZeroFrames += 1;
+              if (smoothedMouth > maxMouthOpenYSeen) maxMouthOpenYSeen = smoothedMouth;
+              try {
+                if (typeof core.setParameterValueById === 'function') {
+                  core.setParameterValueById('ParamMouthOpenY', Math.min(1, Math.max(0, smoothedMouth)));
+                } else if (typeof core.setParamFloat === 'function') {
+                  core.setParamFloat('ParamMouthOpenY', Math.min(1, Math.max(0, smoothedMouth)));
+                }
+                lastMouthDriven = true;
+              } catch {}
+            } else if (lastMouthDriven) {
+              try {
+                if (typeof core.setParameterValueById === 'function') {
+                  core.setParameterValueById('ParamMouthOpenY', 0);
+                } else if (typeof core.setParamFloat === 'function') {
+                  core.setParamFloat('ParamMouthOpenY', 0);
+                }
+              } catch {}
+              lastMouthDriven = false;
+            }
+          };
+
+          const internal = model.internalModel;
+          if (internal && internal.coreModel && typeof internal.update === 'function') {
+            const origUpdate = internal.update.bind(internal);
+            internal.update = (dt, now) => {
+              live2dTickerFrames += 1;
+              origUpdate(dt, now);
+              applyMouthToCore(internal.coreModel);
+            };
+          } else {
+            pixiApp.ticker.add(() => {
+              if (!model) return;
+              live2dTickerFrames += 1;
+              applyMouthToCore(model?.internalModel?.coreModel);
+            });
+          }
+
+          /* Flush any avatar action that arrived before model finished mounting */
+          if (pendingAvatarAction) {
+            const act = pendingAvatarAction;
+            pendingAvatarAction = null;
+            applyAvatarAction(act);
+          }
+        } catch (err) {
+          petConsoleErrors.push('bootLive2d:' + String(err && err.message ? err.message : err).slice(0, 140));
+        }
+      }
+
+      function applyAvatarAction(a) {
+        if (!a || (a.actionId && a.actionId === lastActionId)) return;
+        if (!model) {
+          pendingAvatarAction = a;
+          return;
+        }
+        if (a.actionId) lastActionId = a.actionId;
+        try {
+          if (model && typeof a.expression === 'string' && a.expression && typeof model.expression === 'function') {
+            try {
+              model.internalModel?.motionManager?.expressionManager?.resetExpression?.();
+            } catch {}
+            void model.expression(a.expression);
+            lastExpression = a.expression;
+          }
+          if (model && typeof a.motion === 'string' && a.motion && typeof model.motion === 'function') {
+            const forcePriority =
+              (window.PIXI && window.PIXI.live2d && window.PIXI.live2d.MotionPriority && window.PIXI.live2d.MotionPriority.FORCE) || 3;
+            void model.motion(a.motion, undefined, forcePriority);
+            lastMotion = a.motion;
+          }
+          appliedActionCount += 1;
+        } catch (err) {
+          petConsoleErrors.push('applyAvatarAction:' + String(err && err.message ? err.message : err).slice(0, 120));
+        }
+      }
+
+      window.__AMADEUS_PET_DIAG__ = () => ({
+        clientId: CLIENT_ID,
+        booted: live2dBooted,
+        modelLoaded: Boolean(model),
+        live2dLoaded: Boolean(model),
+        tickerFrames: live2dTickerFrames,
+        appliedActionCount,
+        lastActionId,
+        lastExpression,
+        lastMotion,
+        speaking: Boolean(ttsPlaying || remoteSpeaking),
+        mouthOpenY: Number(smoothedMouth.toFixed(3)),
+        mouthLevel: Number(smoothedMouth.toFixed(3)),
+        maxMouthOpenYSeen: Number(maxMouthOpenYSeen.toFixed(3)),
+        mouthNonZeroFrames,
+        remoteSpeaking,
+        remoteVoiceStateEvents,
+        ttsPlaying,
+        dragCallsCount,
+        resizeCallsCount,
+        petTtsPlayedCount,
+        petTtsDedupBlockedCount,
+        consoleErrors: petConsoleErrors.slice(-8),
+      });
+
+      function syncFromState(st) {
+        if (!st) return;
+        if (typeof st.generation === 'number') currentGen = Math.max(currentGen, st.generation);
+        if (st.localCapabilities) {
+          videoActive = Boolean(st.localCapabilities.videoActive);
+          screenActive = Boolean(st.localCapabilities.screenActive);
+          if (st.localCapabilities.audioOwnerClientId) {
+            audioOwnerClientId = st.localCapabilities.audioOwnerClientId;
+          }
+        }
+        if (st.settings) {
+          dndActive = Boolean(st.settings.doNotDisturb);
+          if (typeof st.settings.ttsEnabled === 'boolean') ttsEnabled = st.settings.ttsEnabled;
+        }
+        updateButtonStates();
+      }
+
+      fetch(BASE + '/api/state').then((r) => r.json()).then((st) => {
+        syncFromState(st);
+        if (st?.localCapabilities?.live2dReady && st.localCapabilities.live2dModelFile) {
+          void bootLive2d(st.localCapabilities.live2dModelFile);
+        }
+        if (Array.isArray(st?.recentHistory) && st.recentHistory.length > 0) {
+          const lastAsst = [...st.recentHistory].reverse().find((e) => e.role === 'assistant');
+          if (lastAsst && lastAsst.content) subEl.textContent = lastAsst.content;
+        }
+      }).catch(() => {});
+
+      /* Global SSE subscription for full bidirectional sync with Main UI */
+      const es = new EventSource(BASE + '/api/events');
+      es.addEventListener('state', (e) => {
+        try { syncFromState(JSON.parse(e.data)); } catch {}
+      });
+      es.addEventListener('audio_owner', (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (d && d.audioOwnerClientId) audioOwnerClientId = d.audioOwnerClientId;
+        } catch {}
+      });
+      es.addEventListener('avatar_action', (e) => {
+        try { applyAvatarAction(JSON.parse(e.data)); } catch {}
+      });
+      es.addEventListener('voice_state', (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (!d || d.clientId === CLIENT_ID) return;
+          remoteVoiceStateEvents += 1;
+          remoteSpeaking = Boolean(d.speaking);
+          remoteMouthLevel = typeof d.mouthLevel === 'number' ? d.mouthLevel : (remoteSpeaking ? 0.55 : 0);
+          remoteMouthUpdatedAt = Date.now();
+          if (!remoteSpeaking) {
+            smoothedMouth = 0;
+          }
+          if (remoteSpeaking && !ttsPlaying) {
+            setStatus('speak', 'Amadeus · 说话中');
+          } else if (!remoteSpeaking && !ttsPlaying) {
+            setStatus(micActive ? 'listen' : '', micActive ? 'Amadeus · 聆听中' : 'Amadeus · 在场');
+          }
+        } catch {}
+      });
+      es.addEventListener('barge_in', (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          remoteSpeaking = false;
+          remoteMouthLevel = 0;
+          smoothedMouth = 0;
+          stopPetTts(typeof d.nextGeneration === 'number' ? d.nextGeneration : currentGen + 1);
+        } catch {}
+      });
+      let streamingDeltaSeq = 0;
+      let streamingDoneSeen = false;
+      es.addEventListener('chat_sync', (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (!d || d.sourceClientId === CLIENT_ID) return;
+          if (d.audioOwnerClientId) audioOwnerClientId = d.audioOwnerClientId;
+          if (d.phase === 'user' && d.text) {
+            streamingUtteranceId = d.utteranceId;
+            streamingDeltaBuf = '';
+            streamingDeltaSeq = 0;
+            streamingDoneSeen = false;
+            userSubEl.style.display = 'block';
+            userSubEl.textContent = '你：' + d.text;
+            subEl.textContent = '…';
+          } else if (d.phase === 'delta' && typeof d.delta === 'string') {
+            if (d.utteranceId !== streamingUtteranceId) {
+              streamingUtteranceId = d.utteranceId;
+              streamingDeltaBuf = '';
+              streamingDeltaSeq = 0;
+              streamingDoneSeen = false;
+            }
+            if (streamingDoneSeen) return;
+            if (typeof d.seq === 'number') {
+              if (d.seq <= streamingDeltaSeq) return;
+              streamingDeltaSeq = d.seq;
+            }
+            streamingDeltaBuf += d.delta;
+            subEl.textContent = streamingDeltaBuf;
+          } else if (d.phase === 'sentence' && (d.speechText || d.text)) {
+            if (d.live2d) applyAvatarAction(d.live2d);
+            if (d.speakAloud !== false) {
+              maybeSpeakOnPet(
+                {
+                  utteranceId: d.utteranceId,
+                  index: typeof d.index === 'number' ? d.index : 0,
+                  text: d.speechText || d.text,
+                  subtitleText: d.subtitleText || d.text || '',
+                  speechLanguage: d.speechLanguage,
+                  generation: d.generation || currentGen,
+                },
+                d.audioOwnerClientId,
+              );
+            }
+          } else if (d.phase === 'done' && d.text) {
+            if (d.utteranceId === streamingUtteranceId && streamingDoneSeen) return;
+            streamingUtteranceId = d.utteranceId || streamingUtteranceId;
+            streamingDoneSeen = true;
+            subEl.textContent = d.text;
+            streamingDeltaBuf = d.text;
+          }
+        } catch {}
+      });
+      es.addEventListener('proactive_speech', (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          if (d?.live2d) applyAvatarAction(d.live2d);
+          if (d?.text) subEl.textContent = d.text;
+          if (d?.speakAloud && (d?.speechText || (Array.isArray(d?.speechSentences) && d.speechSentences.length > 0) || d?.text)) {
+            const speechList = Array.isArray(d.speechSentences) && d.speechSentences.length > 0
+              ? d.speechSentences
+              : [d.speechText || d.text];
+            const subList = Array.isArray(d.sentences) && d.sentences.length > 0
+              ? d.sentences
+              : [d.text || ''];
+            speechList.forEach((sent, idx) => {
+              maybeSpeakOnPet(
+                {
+                  utteranceId: d.utteranceId,
+                  index: idx,
+                  text: String(sent || ''),
+                  subtitleText: String(subList[idx] || d.text || ''),
+                  speechLanguage: d.speechLanguage,
+                  generation: d.generation || currentGen,
+                },
+                d.audioOwnerClientId || audioOwnerClientId,
+              );
+            });
+          }
+        } catch {}
+      });
+      es.addEventListener('approval_update', (e) => {
+        try {
+          const d = JSON.parse(e.data);
+          const n = Array.isArray(d?.approvals) ? d.approvals.length : 0;
+          noticeEl.style.display = n > 0 ? 'block' : 'none';
+          noticeEl.textContent = n > 0 ? `有 ${n} 条待审批请求（可说“同意”或回主窗处理）` : '';
+        } catch {}
+      });
+
+      async function sendPetChat(text) {
+        if (!text) return;
+        userSubEl.style.display = 'block';
+        userSubEl.textContent = '你：' + text;
+        subEl.textContent = '…';
+        try {
+          const r = await fetch(BASE + '/api/chat/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, clientId: CLIENT_ID, clientRole: 'pet' }),
+          });
+          if (!r.ok || !r.body) return;
+          const reader = r.body.getReader();
+          const dec = new TextDecoder();
+          let buf = '';
+          let full = '';
+          let petDeltaSeq = 0;
+          let petDoneSeen = false;
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const blocks = buf.split(/\r?\n\r?\n/);
+            buf = blocks.pop() || '';
+            for (const blk of blocks) {
+              let evName = '', data = '';
+              for (const ln of blk.split(/\r?\n/)) {
+                if (ln.startsWith('event:')) evName = ln.slice(6).trim();
+                else if (ln.startsWith('data:')) data += ln.slice(5).trim();
+              }
+              if (!data) continue;
+              let parsed;
+              try { parsed = JSON.parse(data); } catch { continue; }
+              if (evName === 'delta') {
+                if (petDoneSeen) continue;
+                if (typeof parsed.seq === 'number') {
+                  if (parsed.seq <= petDeltaSeq) continue;
+                  petDeltaSeq = parsed.seq;
+                }
+                full += parsed.delta || parsed.text || '';
+                subEl.textContent = full;
+              } else if (evName === 'sentence' && (parsed.speechText || parsed.text)) {
+                if (parsed.speakAloud !== false) {
+                  maybeSpeakOnPet(
+                    {
+                      utteranceId: parsed.utteranceId,
+                      index: typeof parsed.index === 'number' ? parsed.index : 0,
+                      text: parsed.speechText || parsed.text,
+                      subtitleText: parsed.subtitleText || parsed.text || '',
+                      speechLanguage: parsed.speechLanguage,
+                      generation: parsed.generation || currentGen,
+                    },
+                    parsed.audioOwnerClientId || audioOwnerClientId,
+                  );
+                }
+              } else if (evName === 'avatar_action') {
+                applyAvatarAction(parsed);
+              } else if (evName === 'done' && parsed.text) {
+                if (petDoneSeen) continue;
+                petDoneSeen = true;
+                subEl.textContent = parsed.text;
+              }
+            }
+          }
+        } catch {}
+      }
+
+      formEl.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const text = inputEl.value.trim();
+        if (!text) return;
+        inputEl.value = '';
+        void sendPetChat(text);
+      });
+    })();
+  </script>
+</body>
+</html>

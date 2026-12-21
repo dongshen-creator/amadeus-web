@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "3-state concurrent turn arbitration and barge-in control.",
+                 "title":  "Full-duplex turn manager"
+             }
+}

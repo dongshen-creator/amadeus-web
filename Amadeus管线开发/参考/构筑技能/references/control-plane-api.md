@@ -7,7 +7,7 @@ Both **Fast-Tier (`amadeus-router` LLM tools)** and **Steady-Tier (regular autho
 ## 1. Component Registration & Lifecycle
 
 ### `component_register` / `POST /api/components/register`
-Registers a 3-category `AmadeusNode` (`input-channel` | `processing` | `output-channel`), defaults to `maxInstances: 8` and `amadeus.envelope` ports, persists to `D:\.dsh\amadeus-dynamic-components.json`, and returns R-1 receipts (`receive`, `control-applied`).
+Registers a 3-category `AmadeusNode` (`input-channel` | `processing` | `output-channel`), defaults to `maxInstances: 8` and `amadeus.envelope` ports, persists to `~/.dsh\amadeus-dynamic-components.json`, and returns R-1 receipts (`receive`, `control-applied`).
 
 ```json
 {

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Amadeus",
+    "description": "Amadeus 随身秘书与跨会话图式编排插件（单一载体，内置独立声明的输入通道、处理组件与输出通道，开放 ctx.amadeus 扩展接缝）。",
+    "detail": "docs/DETAIL.md"
+  }
+}

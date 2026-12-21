@@ -1,0 +1,104 @@
+- insert:
+    - id: amadeus
+      name: '@local/amadeus'
+      config:
+        mountHostModules: false
+    # Root-level skill filesystem mount exposes @local/amadeus/skills (amadeus-architecture) across
+    # amadeus-router, standard, and amadeus-worker sessions with unique providerName & zero leakedServices.
+    - id: amadeus-skills-filesystem
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: amadeus-bundle
+        includeDefaultRoots: false
+        watch: false
+        customSkillDirs:
+          - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/amadeus/package.json')), 'skills')
+    - id: preset-amadeus-router
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: amadeus-router
+        name: Amadeus Router
+        description: Slim persistent Amadeus cognitive router with DSH compaction, pruner, goal, session-query, skill loader, jobs/schedule, and 5s foreground guardrail (heavy coding/shell/fs/web/CUA delegated to worker/topology sessions).
+        order: 15
+        plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+            config:
+              completionDelivery: wakeup
+              inlineOutputBytes: 2048
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          # Verified in DSH 0.3.0-rc.1 dsh-web-app/cordis.patch.yml:650-651: root tool-skill is disabled:true in Desktop,
+          # so preset-amadeus-router keeps exactly 1 preset-scoped tool-skill to expose the skill loader tool.
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: tool-session-query
+            name: '@deepseek-ai/dsh-tool-session-query'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: amadeus-router-guard
+            name: '@local/amadeus/core/router-guard'
+            config:
+              foregroundBudgetMs: 5000
+              strictNoShell: true
+    - id: amadeus-components
+      name: cordis:group
+      group: true
+      config:
+        - id: amadeus-core
+          name: '@local/amadeus/core'
+          config:
+            principalId: local-user
+            personaId: amadeus
+            managedRouterPresetByPatch: true
+        - id: amadeus-input-mic-in
+          name: '@local/amadeus/components/input/mic-in'
+        - id: amadeus-input-vad
+          name: '@local/amadeus/components/input/vad'
+        - id: amadeus-input-asr
+          name: '@local/amadeus/components/input/asr'
+        - id: amadeus-input-sensory-vision
+          name: '@local/amadeus/components/input/sensory-vision'
+        - id: amadeus-input-telemetry
+          name: '@local/amadeus/components/input/telemetry'
+        - id: amadeus-processing-cognition
+          name: '@local/amadeus/components/processing/cognition'
+        - id: amadeus-processing-turn-manager
+          name: '@local/amadeus/components/processing/turn-manager'
+        - id: amadeus-processing-session-orchestrator
+          name: '@local/amadeus/components/processing/session-orchestrator'
+        - id: amadeus-output-tts
+          name: '@local/amadeus/components/output/tts'
+        - id: amadeus-output-speaker
+          name: '@local/amadeus/components/output/speaker'
+        - id: amadeus-output-avatar-live2d
+          name: '@local/amadeus/components/output/avatar-live2d'
+        - id: amadeus-gateway
+          name: '@local/amadeus/surfaces/gateway'
+          config:
+            configEntryId: amadeus-gateway

@@ -1,0 +1,76 @@
+{
+  "name": "@local/amadeus",
+  "version": "0.2.0",
+  "private": true,
+  "license": "LicenseRef-MITNC-1.0",
+  "type": "module",
+  "description": "Amadeus unified DeepSeek Harness plugin: problem-agnostic orchestration core (@local/amadeus/core -> ctx.amadeus) plus individually registered input-channel, processing, output-channel, and surface subpath components.",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./core": "./core/index.js",
+    "./core/router-guard": "./core/router-guard.js",
+    "./core/locale/*.json": "./core/locale/*.json",
+    "./components/input/mic-in": "./components/input/mic-in/index.js",
+    "./components/input/mic-in/locale/*.json": "./components/input/mic-in/locale/*.json",
+    "./components/input/vad": "./components/input/vad/index.js",
+    "./components/input/vad/locale/*.json": "./components/input/vad/locale/*.json",
+    "./components/input/asr": "./components/input/asr/index.js",
+    "./components/input/asr/locale/*.json": "./components/input/asr/locale/*.json",
+    "./components/input/sensory-vision": "./components/input/sensory-vision/index.js",
+    "./components/input/sensory-vision/locale/*.json": "./components/input/sensory-vision/locale/*.json",
+    "./components/input/telemetry": "./components/input/telemetry/index.js",
+    "./components/input/telemetry/locale/*.json": "./components/input/telemetry/locale/*.json",
+    "./components/processing/cognition": "./components/processing/cognition/index.js",
+    "./components/processing/cognition/locale/*.json": "./components/processing/cognition/locale/*.json",
+    "./components/processing/turn-manager": "./components/processing/turn-manager/index.js",
+    "./components/processing/turn-manager/locale/*.json": "./components/processing/turn-manager/locale/*.json",
+    "./components/processing/session-orchestrator": "./components/processing/session-orchestrator/index.js",
+    "./components/processing/session-orchestrator/locale/*.json": "./components/processing/session-orchestrator/locale/*.json",
+    "./components/output/tts": "./components/output/tts/index.js",
+    "./components/output/tts/locale/*.json": "./components/output/tts/locale/*.json",
+    "./components/output/speaker": "./components/output/speaker/index.js",
+    "./components/output/speaker/locale/*.json": "./components/output/speaker/locale/*.json",
+    "./components/output/avatar-live2d": "./components/output/avatar-live2d/index.js",
+    "./components/output/avatar-live2d/locale/*.json": "./components/output/avatar-live2d/locale/*.json",
+    "./surfaces/gateway": "./surfaces/gateway/index.js",
+    "./surfaces/gateway/locale/*.json": "./surfaces/gateway/locale/*.json",
+    "./skills/register-skill": "./skills/register-skill.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "core",
+    "components",
+    "surfaces",
+    "skills",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-permission-presets",
+        "@deepseek-ai/dsh-client-ui-model-selection"
+      ]
+    }
+  }
+}

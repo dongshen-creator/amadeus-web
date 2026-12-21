@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "本地 RTX CUDA FP16 Fun-ASR-Nano-2512 与 DSH 内置/云端回退识别组件。",
+                 "title":  "语音识别 (Fun-ASR-Nano / ASR)"
+             }
+}

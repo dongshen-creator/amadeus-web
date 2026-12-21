@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Async ReAct and direct mechanical DSH session control.",
+                 "title":  "Session orchestrator"
+             }
+}

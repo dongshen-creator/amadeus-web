@@ -1,0 +1,46 @@
+{
+  "topologyId": "topo-template-hooks",
+  "label": "Open Real-Time Cross-Session Hooks Example",
+  "runMode": "run-once",
+  "nodes": [
+    {
+      "nodeId": "analyst",
+      "capabilityId": "cap.dsh.session-node",
+      "config": {
+        "role": "analyst",
+        "prompt": "Collect and verify concrete evidence for the incoming topic."
+      }
+    },
+    {
+      "nodeId": "reviewer",
+      "capabilityId": "cap.cognition.llm-step",
+      "config": {
+        "role": "reviewer",
+        "prompt": "Review upstream evidence; set kind=done once criteria are satisfied."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "fromNodeId": "analyst",
+      "toNodeId": "reviewer",
+      "deliveryMode": "followup"
+    }
+  ],
+  "workspaceRelations": [
+    {
+      "relationId": "ws-review-projection",
+      "nodeId": "reviewer",
+      "readFields": ["focus", "intents"],
+      "writeKinds": ["summary"],
+      "writeFields": ["summary", "handleId"]
+    }
+  ],
+  "loopBack": {
+    "fromNodeId": "reviewer",
+    "toNodeId": "analyst",
+    "maxRounds": 2,
+    "exitField": "kind",
+    "exitValue": "done"
+  }
+}

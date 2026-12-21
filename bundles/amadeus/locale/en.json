@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Amadeus",
+    "description": "Amadeus personal secretary and schema-orchestrated multi-session plugin (single bundle carrier registering modular input-channel, processing, and output-channel components on public ctx.amadeus).",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: amadeus-live-studio
+      name: '@local/amadeus-live-studio'

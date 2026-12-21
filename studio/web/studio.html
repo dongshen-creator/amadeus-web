@@ -1,0 +1,3366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amadeus · DeepSeek Harness 全双工语音视窗</title>
+  <style>
+    :root {
+      --bg-canvas: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --bg-hover: #eef2f6;
+      --border-1: #e5e7eb;
+      --border-2: #d1d5db;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --ds-blue: #4d6bfe;
+      --ds-blue-hover: #3b57e8;
+      --ds-blue-soft: rgba(77, 107, 254, 0.08);
+      --ds-blue-border: rgba(77, 107, 254, 0.28);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --green-border: rgba(22, 163, 74, 0.3);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.09);
+      --red-border: rgba(220, 38, 38, 0.3);
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    svg.ic {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      min-height: 46px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-1);
+      gap: 8px 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--ds-blue);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-1);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill strong { color: var(--text-primary); font-weight: 600; }
+    .pill.accent {
+      background: var(--ds-blue-soft);
+      border-color: var(--ds-blue-border);
+      color: var(--ds-blue);
+    }
+    .pill.accent strong { color: var(--ds-blue); }
+    .pill.live {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .pill.live strong { color: var(--green); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-1);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-2); }
+    .btn.primary {
+      background: var(--ds-blue);
+      border-color: var(--ds-blue);
+      color: #ffffff;
+    }
+    .btn.primary:hover { background: var(--ds-blue-hover); border-color: var(--ds-blue-hover); }
+    .btn.active {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .btn.danger {
+      background: var(--bg-canvas);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+    .btn.danger:hover, .btn.danger.hot {
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+    .btn.icon-only {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      flex: none;
+    }
+    .btn.mini {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 7px;
+      color: var(--text-secondary);
+      background: var(--bg-canvas);
+    }
+    .btn.mini.selected {
+      background: var(--ds-blue-soft);
+      border-color: var(--ds-blue-border);
+      color: var(--ds-blue);
+      font-weight: 600;
+    }
+    .main {
+      display: grid;
+      grid-template-columns: clamp(268px, 37%, 380px) 1fr;
+      min-height: 0;
+    }
+    @media (max-width: 640px) {
+      .main {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(220px, 40vh) 1fr;
+      }
+      .stage {
+        border-right: none !important;
+        border-bottom: 1px solid var(--border-1);
+      }
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      padding: 12px 13px;
+      border-right: 1px solid var(--border-1);
+      background: var(--bg-subtle);
+      min-height: 0;
+      overflow-y: auto;
+      gap: 8px;
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 200px;
+      min-height: 170px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-1);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #live2dStage, #fallbackCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+    .avatar-overlay-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 5;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+    .avatar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-1);
+      color: var(--text-secondary);
+      backdrop-filter: blur(8px);
+    }
+    .avatar-chip strong { color: var(--ds-blue); font-weight: 600; }
+    .state-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border-1);
+      color: var(--text-primary);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+      max-width: calc(100% - 16px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 5;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex: none;
+    }
+    .status-dot.listening { background: var(--green); }
+    .status-dot.speaking { background: var(--ds-blue); }
+    .status-dot.thinking { background: var(--amber); }
+    .exp-bar {
+      width: 100%;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+      flex: none;
+    }
+    .caption-box {
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-1);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.4;
+      flex: none;
+    }
+    .meter-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-1);
+      flex: none;
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+    .meter-bar-bg {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+    }
+    .meter-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ds-blue);
+      transition: width 0.05s linear, background 0.12s ease;
+    }
+    .meter-bar-fill.hot { background: var(--green); }
+    .vad-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+    .vad-row input[type="range"] { flex: 1; accent-color: var(--ds-blue); }
+    .stage-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      flex: none;
+    }
+    .stage-actions .full { grid-column: 1 / -1; }
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background: var(--bg-canvas);
+    }
+    .ws-select {
+      height: 26px;
+      max-width: 170px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-1);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+    .ws-select:focus { border-color: var(--ds-blue); }
+    .task-tray {
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 auto;
+      gap: 6px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-1);
+      background: var(--bg-subtle);
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .tray-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tray-tab-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .tray-list { display: flex; flex-direction: column; gap: 6px; }
+    .tray-empty { font-size: 11.5px; color: var(--text-muted); padding: 2px 2px; }
+    .task-actions { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap; }
+    .task-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-1);
+      font-size: 12px;
+    }
+    .task-card.running { border-color: var(--ds-blue-border); background: #fafcff; }
+    .task-card.completed { border-color: var(--green-border); }
+    .task-card.error { border-color: var(--red-border); }
+    .task-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .task-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .task-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-1);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .task-badge.running { background: rgba(217, 119, 6, 0.1); border-color: rgba(217, 119, 6, 0.3); color: var(--amber); }
+    .task-badge.completed { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .task-badge.error { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .task-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .task-summary {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .messages {
+      flex: 1 1 auto;
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+    .msg {
+      max-width: 84%;
+      padding: 10px 14px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--ds-blue-soft);
+      border: 1px solid var(--ds-blue-border);
+      color: var(--text-primary);
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-1);
+      color: var(--text-primary);
+    }
+    .msg.system {
+      align-self: center;
+      max-width: 94%;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-1);
+      padding: 7px 12px;
+      border-radius: 9px;
+    }
+    .msg-meta {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .telemetry {
+      padding: 7px 14px;
+      border-top: 1px solid var(--border-1);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .duplex-tracks {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .track-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-1);
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+    .track-chip.rx-on {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+      font-weight: 500;
+    }
+    .track-chip.tx-on {
+      background: var(--ds-blue-soft);
+      border-color: var(--ds-blue-border);
+      color: var(--ds-blue);
+      font-weight: 500;
+    }
+    .receipt-tags { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-1);
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+    }
+    .tag.receipt {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .tag.avatar {
+      background: var(--ds-blue-soft);
+      border-color: var(--ds-blue-border);
+      color: var(--ds-blue);
+    }
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border-1);
+      background: var(--bg-canvas);
+    }
+    .composer input {
+      flex: 1;
+      min-width: 100px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-1);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .composer input:focus {
+      background: var(--bg-canvas);
+      border-color: var(--ds-blue);
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.24);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(440px, 94vw);
+      height: 100%;
+      background: var(--bg-canvas);
+      border-left: 1px solid var(--border-1);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.08);
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-1);
+    }
+    .drawer h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .section {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .section label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .section input, .section select, .section textarea {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-1);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .section input:focus, .section select:focus, .section textarea:focus {
+      outline: none;
+      border-color: var(--ds-blue);
+    }
+    .notice {
+      font-size: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--ds-blue-soft);
+      border: 1px solid var(--ds-blue-border);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+    .checkpoint-banner {
+      display: none;
+      margin: 8px 16px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #78350f;
+      font-size: 12px;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .checkpoint-banner.visible { display: flex; }
+    .checkpoint-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      color: #92400e;
+    }
+    .checkpoint-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-trace {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .step-chip {
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-1);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+    }
+    .step-chip.risk {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+    }
+    .topo-presets {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .topo-pre {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-1);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: var(--text-primary);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </span>
+        <span>Amadeus</span>
+      </div>
+      <div class="hud-pills">
+        <span class="pill accent">模型 <strong id="hudModel">连接中</strong></span>
+        <select class="ws-select" id="workspaceSelect" title="选择 DeepSeek Harness 派活工作区">
+          <option value="">工作区: 自动路由</option>
+        </select>
+        <span class="pill">声线 <strong id="hudVoice">检测中</strong></span>
+        <span class="pill" id="hudAsrPill">ASR <strong id="hudAsr">检测中</strong></span>
+        <span class="pill">代次 <strong id="hudGen">G#1</strong></span>
+        <span class="pill">组件 <strong id="hudComps">0</strong></span>
+        <span class="pill">打断 <strong id="hudBargeIn">0</strong></span>
+        <span class="pill">丢旧帧 <strong id="hudDropped">0</strong></span>
+        <button class="btn" id="openSettingsBtn" style="height:26px;font-size:11.5px;padding:0 9px;">
+          <svg class="ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="stage">
+        <div class="avatar-wrap" id="avatarWrap">
+          <div class="avatar-overlay-top">
+            <span class="avatar-chip" id="avatarEngineTag">Live2D 加载中</span>
+            <span class="avatar-chip" id="avatarActionTag">表情 <strong>neutral</strong> · 动作 <strong>neutral</strong></span>
+          </div>
+          <div id="live2dStage"></div>
+          <canvas id="fallbackCanvas" width="380" height="380" style="display:none;"></canvas>
+          <div class="state-badge" id="stateBadge">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="stateBadgeText">待机 · 点击麦克风开启全双工语音</span>
+          </div>
+        </div>
+
+        <div class="exp-bar" id="expBar">
+          <button class="btn mini" data-exp="neutral" data-mot="neutral">平静</button>
+          <button class="btn mini" data-exp="joy" data-mot="joy">开心</button>
+          <button class="btn mini" data-exp="smile1" data-mot="smile1">微笑</button>
+          <button class="btn mini" data-exp="shy" data-mot="shy">害羞</button>
+          <button class="btn mini" data-exp="surprise" data-mot="surprise">惊讶</button>
+          <button class="btn mini" data-exp="anger" data-mot="anger">生气</button>
+          <button class="btn mini" data-exp="sadness" data-mot="sadness">失落</button>
+          <button class="btn mini" data-mot="random2">姿态</button>
+        </div>
+
+        <div class="caption-box" id="liveCaption">
+          点击「开启全双工语音通话」即可直接开口对话；Amadeus 说话时你随时开口即可即时打断并排干旧代次。
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-head">
+            <span>麦克风实时电平（硬件 AEC + 本机 VAD）</span>
+            <span id="rmsLabel">0%</span>
+          </div>
+          <div class="meter-bar-bg"><div class="meter-bar-fill" id="micMeter"></div></div>
+          <div class="vad-row">
+            <span>VAD 灵敏度</span>
+            <input type="range" id="vadThresholdRange" min="0.015" max="0.20" step="0.005" value="0.045" />
+            <span id="vadValLabel">0.045</span>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button class="btn primary full" id="voiceToggleBtn">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <span id="voiceToggleLabel">开启全双工语音通话</span>
+          </button>
+          <button class="btn danger" id="bargeInBtn">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span>打断并排干</span>
+          </button>
+          <button class="btn" id="visionBtn" title="拍照或选择图片/粘贴截图进行 DeepSeek-V4.1-Flash 识图">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>观察画面</span>
+          </button>
+          <input type="file" id="visionFileInput" accept="image/*" style="display:none;" />
+        </div>
+      </aside>
+
+      <section class="chat-pane">
+        <div class="task-tray" id="taskTray">
+          <div class="tray-tabs">
+            <div class="tray-tab-group">
+              <button class="btn mini selected" type="button" data-tray-tab="live" id="tabLiveBtn">实时焦点 (0)</button>
+              <button class="btn mini" type="button" data-tray-tab="tasks" id="tabTasksBtn">后台任务 (0)</button>
+              <button class="btn mini" type="button" data-tray-tab="workspace" id="tabWorkspaceBtn">共享工作空间 (0)</button>
+              <button class="btn mini" type="button" data-tray-tab="topology" id="tabTopologyBtn">管线拓扑</button>
+              <button class="btn mini" type="button" data-tray-tab="sessions" id="tabSessionsBtn">跨会话列表</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="pill accent" id="trayRoutePill" title="2.2 轻量前哨路由：闲聊直连 speech-composer (1x LLM)，工具需求升档混合双轨">路由 <strong id="trayRouteState">快通道直连</strong></span>
+              <span class="pill live" id="traySyncPill" title="Amadeus 全局工作空间已双向注入所有 DSH 会话上下文">双向同步 <strong id="traySyncState">检测中</strong></span>
+              <span class="pill" id="trayToolsPill">DSH 共享工具 <strong id="trayToolsCount">0</strong></span>
+            </div>
+          </div>
+          <div class="tray-list" id="trayList"></div>
+        </div>
+        <div class="checkpoint-banner" id="checkpointBanner" role="alert">
+          <div class="checkpoint-head">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <svg class="ic" style="width:14px;height:14px;color:#b45309;" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span id="checkpointTitle">1B 检查点待确认</span>
+            </span>
+            <span id="checkpointMeta" style="font-size:11px;font-weight:500;"></span>
+          </div>
+          <div id="checkpointSummary"></div>
+          <div class="checkpoint-actions">
+            <button class="btn mini primary" type="button" id="cpApproveBtn">放行继续</button>
+            <button class="btn mini" type="button" id="cpSteerBtn">改参纠偏</button>
+            <button class="btn mini danger" type="button" id="cpCancelBtn">立即停止排干</button>
+          </div>
+        </div>
+        <!-- Mirror banner for DSH native ask_user_question pause points (non-hijacking, synced with client.js #questionBar) -->
+        <div class="checkpoint-banner" id="questionBanner" role="dialog" aria-label="原生提问镜像">
+          <div class="checkpoint-head">
+            <span id="questionTitle">原生提问镜像 · 双端同步</span>
+            <span id="questionMeta" style="font-size:11px;font-weight:500;"></span>
+          </div>
+          <div id="questionSummary"></div>
+          <div class="checkpoint-actions" id="questionOptions"></div>
+        </div>
+        <div class="messages" id="messages">
+          <div class="msg system">
+            已接入 DeepSeek Harness 原生模型（ctx.llm）、DSH 后台代理派活（ctx.sessionController / ctx.agents）、本机离线 GPU Whisper ASR、Fish Audio Amadeus 专属音色与 Live2D 联动。你可以一边全双工语音聊天，一边直接让 Amadeus 指挥 Harness 帮你查课表、读工作区文件或跑任务。
+          </div>
+        </div>
+
+        <div class="telemetry">
+          <div class="duplex-tracks">
+            <span class="track-chip" id="rxTrackChip">
+              <span class="status-dot" id="rxTrackDot"></span>
+              <span id="rxTrackLabel">聆听通道: 待机</span>
+            </span>
+            <span class="track-chip" id="txTrackChip">
+              <span class="status-dot" id="txTrackDot"></span>
+              <span id="txTrackLabel">发言通道: 待机</span>
+            </span>
+          </div>
+          <div class="receipt-tags" id="receiptTags">
+            <span class="tag">等待控制事件</span>
+          </div>
+        </div>
+
+        <form class="composer" id="chatForm">
+          <button class="btn icon-only primary" type="button" id="composerMicBtn" title="开启/关闭全双工语音通话">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+          <button class="btn icon-only danger" type="button" id="composerStopBtn" title="立即打断并排干旧代次">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+          <button class="btn icon-only" type="button" id="composerVisionBtn" title="单帧观察摄像头画面">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+          </button>
+          <input id="chatInput" type="text" placeholder="说话或输入消息与 Amadeus 对话（发言中随时打断）..." autocomplete="off" />
+          <button class="btn primary" type="submit" style="height:38px;padding:0 14px;">
+            <svg class="ic" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>发送</span>
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Settings Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3>
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>模型与全双工语音设置</span>
+        </h3>
+        <button class="btn" id="closeSettingsBtn" style="height:30px;">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>完成</span>
+        </button>
+      </div>
+      <div class="notice" id="localSecretBanner">
+        本机宿主受保护配置检测中...（提示：你也可以在 DeepSeek Harness 原生「设置 → Amadeus」中统一修改并持久化保留全部模型、语音与编排记忆。）
+      </div>
+
+      <div class="section">
+        <div class="section-title">1. 大脑模型路由（优先复用 DeepSeek Harness）</div>
+        <label>推理接入模式
+          <select id="llmMode">
+            <option value="dsh-auto">DSH 桌面端原生模型（ctx.llm，默认）</option>
+            <option value="direct">直连 DeepSeek / OpenAI 兼容 API</option>
+            <option value="demo">免模型离线演示</option>
+          </select>
+        </label>
+        <label>DSH 桌面端已发现模型
+          <select id="dshModelSelect">
+            <option value="">自动选择 DSH 推荐模型</option>
+          </select>
+        </label>
+        <label>直连模型 ID（DeepSeek-V4.1-Flash 对应 deepseek-flash）
+          <input id="llmModel" type="text" value="deepseek-flash" />
+        </label>
+        <label>视觉识图模型
+          <input id="llmVisionModel" type="text" value="deepseek-flash" />
+        </label>
+        <label>临时覆盖 API Key（留空自动使用本机受限配置）
+          <input id="llmApiKey" type="password" placeholder="留空即自动使用宿主受限凭据" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-title">2. 语音合成 TTS（默认 Fish Audio）</div>
+        <label>TTS 引擎
+          <select id="ttsProvider">
+            <option value="fish-audio">Fish Audio（Amadeus 专属音色）</option>
+            <option value="browser-native">浏览器原生神经语音（兜底）</option>
+            <option value="openai-compat">OpenAI 兼容 TTS</option>
+            <option value="elevenlabs">ElevenLabs</option>
+            <option value="volcengine">豆包 / 火山引擎 OpenSpeech TTS</option>
+          </select>
+        </label>
+        <label>音色 ID
+          <input id="ttsVoice" type="text" value="4c0b21b2ddb247d8ba45a1c1e84afe64" />
+        </label>
+        <label>临时覆盖 TTS Key（留空自动使用宿主受限凭据）
+          <input id="ttsApiKey" type="password" placeholder="留空即自动使用宿主受限凭据" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-title">3. 语音识别 ASR（桌面端默认本机离线 GPU Whisper）</div>
+        <label>ASR 引擎
+          <select id="asrProvider">
+            <option value="local-faster-whisper">本机离线 GPU Whisper（推荐，无需 Key，适配桌面端）</option>
+            <option value="openai-compat">OpenAI 兼容 Whisper / SenseVoice</option>
+            <option value="browser-native">浏览器原生听写（仅 Chrome 联网可用）</option>
+          </select>
+        </label>
+        <label>ASR Base URL（仅 OpenAI 兼容云端需要）
+          <input id="asrBaseUrl" type="text" value="https://api.openai.com/v1" />
+        </label>
+        <label>ASR Model
+          <input id="asrModel" type="text" value="whisper-1" />
+        </label>
+        <label>ASR API Key
+          <input id="asrApiKey" type="password" placeholder="使用本机离线 Whisper 时无需填写" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-title">4. 人格设定</div>
+        <label>称呼
+          <input id="personaName" type="text" value="Amadeus（牧濑红莉栖）" />
+        </label>
+        <label>语言组件角色提示词（支持完整不截断人设，留空使用内置 Amadeus 完整提示词）
+          <textarea id="personaStyle" rows="8" placeholder="留空则使用内置完整 Amadeus 角色提示词（不截断）"></textarea>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Same-origin base path: works identically at /amadeus-studio/ inside DSH Web UI AND at / in standalone mode */
+    const API_BASE = window.location.pathname.startsWith('/amadeus-studio') ? '/amadeus-studio' : ''
+    const apiUrl = (path) => `${API_BASE}${path}`
+
+    const els = {
+      avatarWrap: document.getElementById('avatarWrap'),
+      live2dStage: document.getElementById('live2dStage'),
+      fallbackCanvas: document.getElementById('fallbackCanvas'),
+      avatarEngineTag: document.getElementById('avatarEngineTag'),
+      avatarActionTag: document.getElementById('avatarActionTag'),
+      expBar: document.getElementById('expBar'),
+      statusDot: document.getElementById('statusDot'),
+      stateBadgeText: document.getElementById('stateBadgeText'),
+      liveCaption: document.getElementById('liveCaption'),
+      micMeter: document.getElementById('micMeter'),
+      rmsLabel: document.getElementById('rmsLabel'),
+      vadThresholdRange: document.getElementById('vadThresholdRange'),
+      vadValLabel: document.getElementById('vadValLabel'),
+      voiceToggleBtn: document.getElementById('voiceToggleBtn'),
+      voiceToggleLabel: document.getElementById('voiceToggleLabel'),
+      bargeInBtn: document.getElementById('bargeInBtn'),
+      visionBtn: document.getElementById('visionBtn'),
+      visionFileInput: document.getElementById('visionFileInput'),
+      composerMicBtn: document.getElementById('composerMicBtn'),
+      composerStopBtn: document.getElementById('composerStopBtn'),
+      composerVisionBtn: document.getElementById('composerVisionBtn'),
+      rxTrackChip: document.getElementById('rxTrackChip'),
+      rxTrackDot: document.getElementById('rxTrackDot'),
+      rxTrackLabel: document.getElementById('rxTrackLabel'),
+      txTrackChip: document.getElementById('txTrackChip'),
+      txTrackDot: document.getElementById('txTrackDot'),
+      txTrackLabel: document.getElementById('txTrackLabel'),
+      messages: document.getElementById('messages'),
+      taskTray: document.getElementById('taskTray'),
+      trayList: document.getElementById('trayList'),
+      tabLiveBtn: document.getElementById('tabLiveBtn'),
+      tabTasksBtn: document.getElementById('tabTasksBtn'),
+      tabWorkspaceBtn: document.getElementById('tabWorkspaceBtn'),
+      tabTopologyBtn: document.getElementById('tabTopologyBtn'),
+      tabSessionsBtn: document.getElementById('tabSessionsBtn'),
+      trayRouteState: document.getElementById('trayRouteState'),
+      traySyncState: document.getElementById('traySyncState'),
+      trayToolsCount: document.getElementById('trayToolsCount'),
+      checkpointBanner: document.getElementById('checkpointBanner'),
+      checkpointTitle: document.getElementById('checkpointTitle'),
+      checkpointMeta: document.getElementById('checkpointMeta'),
+      checkpointSummary: document.getElementById('checkpointSummary'),
+      questionBanner: document.getElementById('questionBanner'),
+      questionTitle: document.getElementById('questionTitle'),
+      questionMeta: document.getElementById('questionMeta'),
+      questionSummary: document.getElementById('questionSummary'),
+      questionOptions: document.getElementById('questionOptions'),
+      cpApproveBtn: document.getElementById('cpApproveBtn'),
+      cpSteerBtn: document.getElementById('cpSteerBtn'),
+      cpCancelBtn: document.getElementById('cpCancelBtn'),
+      workspaceSelect: document.getElementById('workspaceSelect'),
+      chatForm: document.getElementById('chatForm'),
+      chatInput: document.getElementById('chatInput'),
+      receiptTags: document.getElementById('receiptTags'),
+      hudModel: document.getElementById('hudModel'),
+      hudVoice: document.getElementById('hudVoice'),
+      hudAsr: document.getElementById('hudAsr'),
+      hudAsrPill: document.getElementById('hudAsrPill'),
+      hudGen: document.getElementById('hudGen'),
+      hudComps: document.getElementById('hudComps'),
+      hudBargeIn: document.getElementById('hudBargeIn'),
+      hudDropped: document.getElementById('hudDropped'),
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      localSecretBanner: document.getElementById('localSecretBanner'),
+      llmMode: document.getElementById('llmMode'),
+      dshModelSelect: document.getElementById('dshModelSelect'),
+      llmModel: document.getElementById('llmModel'),
+      llmVisionModel: document.getElementById('llmVisionModel'),
+      llmApiKey: document.getElementById('llmApiKey'),
+      ttsProvider: document.getElementById('ttsProvider'),
+      ttsVoice: document.getElementById('ttsVoice'),
+      ttsApiKey: document.getElementById('ttsApiKey'),
+      asrProvider: document.getElementById('asrProvider'),
+      asrBaseUrl: document.getElementById('asrBaseUrl'),
+      asrModel: document.getElementById('asrModel'),
+      asrApiKey: document.getElementById('asrApiKey'),
+      personaName: document.getElementById('personaName'),
+      personaStyle: document.getElementById('personaStyle'),
+    }
+
+    const TARGET_ASR_RATE = 16000
+    const PREROLL_MAX_SAMPLES = Math.round(TARGET_ASR_RATE * 0.4)
+    const MAX_UTTERANCE_SAMPLES = TARGET_ASR_RATE * 12
+
+    const appState = {
+      generation: 1,
+      useParentAudioHost: false,
+      bargeInCount: 0,
+      droppedLateChunks: 0,
+      voiceEnabled: false,
+      isThinking: false,
+      isSpeaking: false,
+      isCapturingSpeech: false,
+      isTranscribing: false,
+      captureTriggeredBargeIn: false,
+      emotion: 'neutral',
+      currentExp: 'neutral',
+      currentMot: 'neutral',
+      mouthOpenY: 0,
+      targetMouthY: 0,
+      micRms: 0,
+      ttsRms: 0,
+      vadThreshold: 0.045,
+      pointerX: 0,
+      pointerY: 0,
+      hasFishAudioLocal: false,
+      hasDeepSeekLocal: false,
+      localAsrReady: false,
+      dshModels: [],
+      dshDefault: null,
+      dshWorkspaces: [],
+      dshSessions: [],
+      dshTasks: [],
+      sharedWorkspace: null,
+      routeTelemetry: null,
+      topologyRuntime: null,
+      topologyStatusNote: '',
+      activeTrayTab: 'live',
+      live2dReady: false,
+      live2dApp: null,
+      live2dModel: null,
+      live2dBooted: false,
+      motionPlayingUntil: 0,
+      recentEvents: [],
+      activeChatAbort: null,
+      activeSourceNode: null,
+      audioCtx: null,
+      ttsAnalyser: null,
+      micStream: null,
+      micAnalyser: null,
+      micSourceNode: null,
+      micProcessorNode: null,
+      micSilentSink: null,
+      recognition: null,
+      preRollChunks: [],
+      preRollSampleCount: 0,
+      speechChunks: [],
+      speechSampleCount: 0,
+      silenceSinceMs: 0,
+      speechHotSinceMs: 0,
+      ttsQueue: [],
+      ttsWorkerRunning: false,
+      dshModelsLoaded: false,
+      pendingDshModelValue: '',
+    }
+
+    const applyPersistedSettingsToUi = (st) => {
+      if (!st || typeof st !== 'object') return
+      if (st.llmMode) els.llmMode.value = st.llmMode
+      if (st.dshProvider && st.dshModel) {
+        const want = `${st.dshProvider}::${st.dshModel}`
+        appState.pendingDshModelValue = want
+        if (appState.dshModelsLoaded && [...els.dshModelSelect.options].some((o) => o.value === want)) {
+          els.dshModelSelect.value = want
+        }
+      } else if (st.dshProvider === '' && st.dshModel === '' && appState.dshModelsLoaded) {
+        appState.pendingDshModelValue = ''
+        els.dshModelSelect.value = ''
+      }
+      if (st.directModel) els.llmModel.value = st.directModel
+      if (st.visionModel) els.llmVisionModel.value = st.visionModel
+      if (st.ttsProvider) els.ttsProvider.value = st.ttsProvider
+      if (typeof st.ttsVoice === 'string' && st.ttsVoice) els.ttsVoice.value = st.ttsVoice
+      if (st.asrProvider) els.asrProvider.value = st.asrProvider
+      if (typeof st.vadThreshold === 'number' && Number.isFinite(st.vadThreshold)) {
+        appState.vadThreshold = st.vadThreshold
+        els.vadThresholdRange.value = String(st.vadThreshold)
+        els.vadValLabel.textContent = st.vadThreshold.toFixed(3)
+      }
+      if (st.personaName) els.personaName.value = st.personaName
+      if (st.personaStyle) els.personaStyle.value = st.personaStyle
+    }
+
+    const persistDrawerSettings = () => {
+      const cfg = getConfigs()
+      const payload = {
+        llmMode: cfg.llmConfig.mode,
+        directModel: cfg.llmConfig.model || 'deepseek-flash',
+        visionModel: cfg.llmConfig.visionModel || 'deepseek-flash',
+        ttsProvider: cfg.ttsConfig.provider || 'fish-audio',
+        ttsVoice: cfg.ttsConfig.voice || '',
+        asrProvider: cfg.asrConfig.provider || 'local-faster-whisper',
+        vadThreshold: appState.vadThreshold,
+        personaName: cfg.personaName,
+        personaStyle: cfg.personaStyle,
+      }
+      if (appState.dshModelsLoaded) {
+        payload.dshProvider = cfg.llmConfig.dshProvider || ''
+        payload.dshModel = cfg.llmConfig.dshModel || ''
+        if (!payload.dshProvider && !payload.dshModel) {
+          payload.clearDshModel = true
+        }
+      }
+      void fetch(apiUrl('/api/settings'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).catch(() => {})
+    }
+
+    els.openSettingsBtn.onclick = () => els.drawerBackdrop.classList.add('open')
+    els.closeSettingsBtn.onclick = () => {
+      persistDrawerSettings()
+      els.drawerBackdrop.classList.remove('open')
+    }
+    els.drawerBackdrop.onclick = (e) => {
+      if (e.target === els.drawerBackdrop) {
+        persistDrawerSettings()
+        els.drawerBackdrop.classList.remove('open')
+      }
+    }
+    els.vadThresholdRange.oninput = () => {
+      appState.vadThreshold = Number(els.vadThresholdRange.value)
+      els.vadValLabel.textContent = appState.vadThreshold.toFixed(3)
+      if (appState.useParentAudioHost) {
+        try {
+          window.parent.postMessage(
+            { type: 'amadeus:host-voice-config', vadThreshold: appState.vadThreshold, asrConfig: getConfigs().asrConfig },
+            window.location.origin,
+          )
+        } catch {}
+      }
+    }
+
+    /* Same-origin handshake with DSH Desktop Main-Frame audio engine (client.js).
+     * Official DSH Desktop only grants microphone (`media: ["audio"]`) to `isMainFrame === true`. */
+    if (window.parent && window.parent !== window) {
+      window.addEventListener('message', (ev) => {
+        if (ev.origin !== window.location.origin) return
+        const d = ev.data
+        if (!d || typeof d !== 'object') return
+        if (d.type === 'amadeus:host-audio-ready' && d.isMainFrame) {
+          appState.useParentAudioHost = true
+          if (typeof d.voiceEnabled === 'boolean') appState.voiceEnabled = d.voiceEnabled
+          if (typeof d.isSpeaking === 'boolean') appState.isSpeaking = d.isSpeaking
+          updateBadge()
+        } else if (d.type === 'amadeus:host-voice-rms') {
+          appState.micRms = typeof d.rms === 'number' ? d.rms : 0
+          appState.isCapturingSpeech = Boolean(d.capturing)
+          appState.isTranscribing = Boolean(d.transcribing)
+        } else if (d.type === 'amadeus:host-voice-status') {
+          appState.voiceEnabled = Boolean(d.voiceEnabled)
+          appState.isCapturingSpeech = Boolean(d.capturing)
+          appState.isTranscribing = Boolean(d.transcribing)
+          if (typeof d.caption === 'string' && d.caption) els.liveCaption.textContent = d.caption
+          if (!appState.voiceEnabled) {
+            appState.micRms = 0
+            els.micMeter.style.width = '0%'
+            els.micMeter.classList.remove('hot')
+            els.rmsLabel.textContent = '0%'
+          }
+          updateBadge()
+        } else if (d.type === 'amadeus:host-voice-utterance') {
+          const cleanText = String(d.text || '').trim()
+          if (cleanText) {
+            const latNote = typeof d.latencyMs === 'number' ? ` (${d.latencyMs}ms)` : ''
+            els.liveCaption.textContent = `已识别${latNote}：${cleanText}`
+            void sendUtterance(cleanText, Boolean(d.triggeredBargeIn) || appState.isSpeaking)
+          }
+        } else if (d.type === 'amadeus:host-barge-in') {
+          void performBargeIn(d.reason || 'main-frame-barge-in')
+        } else if (d.type === 'amadeus:host-tts-state') {
+          appState.isSpeaking = Boolean(d.speaking)
+          appState.ttsRms = typeof d.rms === 'number' ? d.rms : 0
+          appState.targetMouthY = appState.isSpeaking ? Math.min(1, appState.ttsRms * 5.2) : 0
+          if (!appState.isSpeaking) appState.mouthOpenY = 0
+          updateBadge()
+        } else if (d.type === 'amadeus:host-tts-error' && d.message) {
+          els.liveCaption.textContent = `语音输出异常：${d.message}`
+        }
+      })
+      try {
+        window.parent.postMessage({ type: 'amadeus:studio-hello' }, window.location.origin)
+      } catch {}
+    }
+    window.addEventListener('pointermove', (e) => {
+      appState.pointerX = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 2
+      appState.pointerY = -(((e.clientY / Math.max(1, window.innerHeight)) - 0.5) * 2)
+    })
+
+    const seenReceiptTags = new Set()
+
+    function pushTelemetryTag(label, kind = 'default') {
+      if (!label) return
+      if (kind === 'receipt') {
+        if (seenReceiptTags.has(label)) return
+        seenReceiptTags.add(label)
+      }
+      const last = appState.recentEvents[appState.recentEvents.length - 1]
+      if (last && last.label === label && last.kind === kind) return
+      appState.recentEvents.push({ label, kind })
+      if (appState.recentEvents.length > 7) appState.recentEvents.shift()
+      els.receiptTags.innerHTML = ''
+      for (const item of appState.recentEvents) {
+        const span = document.createElement('span')
+        span.className = item.kind === 'receipt' ? 'tag receipt' : item.kind === 'avatar' ? 'tag avatar' : 'tag'
+        span.textContent = item.label
+        els.receiptTags.appendChild(span)
+      }
+    }
+
+    function renderReceipts(receipts) {
+      if (!Array.isArray(receipts) || receipts.length === 0) return
+      const uniqueStates = [...new Set(receipts.map((r) => `${r.state}@G#${r.generation}`))]
+      for (const s of uniqueStates) pushTelemetryTag(s, 'receipt')
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script')
+        s.src = src
+        s.onload = resolve
+        s.onerror = () => reject(new Error(`Failed to load ${src}`))
+        document.head.appendChild(s)
+      })
+    }
+
+    function updateAvatarChip() {
+      els.avatarActionTag.innerHTML = `表情 <strong>${appState.currentExp}</strong> · 动作 <strong>${appState.currentMot}</strong>`
+      for (const btn of els.expBar.querySelectorAll('button[data-exp]')) {
+        btn.classList.toggle('selected', btn.dataset.exp === appState.currentExp)
+      }
+    }
+
+    function applyLive2dAction(expression, motion, source = 'context') {
+      if (expression) appState.currentExp = expression
+      if (motion) appState.currentMot = motion
+      updateAvatarChip()
+      if (expression || motion) {
+        const parts = []
+        if (expression) parts.push(`exp:${expression}`)
+        if (motion) parts.push(`mot:${motion}`)
+        pushTelemetryTag(parts.join(' / '), 'avatar')
+      }
+      const m = appState.live2dModel
+      if (!m) return
+      try {
+        if (expression && typeof m.expression === 'function') {
+          void m.expression(expression)
+        }
+        if (motion && typeof m.motion === 'function') {
+          appState.motionPlayingUntil = performance.now() + 2600
+          void m.motion(motion, 0, 3)
+        }
+      } catch {}
+    }
+
+    els.expBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('button')
+      if (!btn) return
+      const exp = btn.dataset.exp
+      const mot = btn.dataset.mot
+      applyLive2dAction(exp, mot, 'manual')
+      void fetch(apiUrl('/api/avatar/action'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expression: exp, motion: mot }),
+      }).catch(() => {})
+    })
+
+    async function bootLive2d(modelFile) {
+      if (appState.live2dBooted) return
+      appState.live2dBooted = true
+      try {
+        await loadScript(apiUrl('/api/avatar-assets/vendor/pixi.min.js'))
+        await loadScript(apiUrl('/api/avatar-assets/vendor/live2dcubismcore.min.js'))
+        await loadScript(apiUrl('/api/avatar-assets/vendor/cubism4.min.js'))
+
+        if (!window.PIXI || !window.PIXI.live2d || !window.PIXI.live2d.Live2DModel) {
+          throw new Error('PIXI.live2d.Live2DModel unavailable')
+        }
+
+        const rect = els.avatarWrap.getBoundingClientRect()
+        const width = Math.max(240, Math.round(rect.width || 320))
+        const height = Math.max(200, Math.round(rect.height || 300))
+
+        const app = new window.PIXI.Application({
+          width,
+          height,
+          backgroundAlpha: 0,
+          antialias: true,
+          autoDensity: true,
+          resolution: window.devicePixelRatio || 1,
+        })
+        els.live2dStage.innerHTML = ''
+        els.live2dStage.appendChild(app.view)
+        app.view.style.width = '100%'
+        app.view.style.height = '100%'
+
+        const modelUrl = apiUrl('/api/avatar-assets/model/' + encodeURIComponent(modelFile || '红莉栖.model3.json'))
+        const model = await window.PIXI.live2d.Live2DModel.from(modelUrl, { autoInteract: false })
+        /* Capture natural unscaled dimensions ONCE so window/sidebar resizes never compound scale! */
+        const naturalW = Math.max(1, model.internalModel?.width || model.width)
+        const naturalH = Math.max(1, model.internalModel?.height || model.height)
+
+        const fitModel = () => {
+          const w = Math.max(220, els.avatarWrap.clientWidth || width)
+          const h = Math.max(180, els.avatarWrap.clientHeight || height)
+          app.renderer.resize(w, h)
+          const baseScale = Math.min((w * 1.15) / naturalW, (h * 1.35) / naturalH)
+          model.scale.set(baseScale)
+          model.anchor.set(0.5, 0.5)
+          model.x = w * 0.5
+          model.y = h * 0.64
+        }
+
+        app.stage.addChild(model)
+        fitModel()
+        window.addEventListener('resize', fitModel)
+        if (typeof ResizeObserver === 'function') {
+          new ResizeObserver(() => fitModel()).observe(els.avatarWrap)
+        }
+
+        const internal = model.internalModel
+        if (internal && internal.coreModel) {
+          const origUpdate = internal.update.bind(internal)
+          let nextBlink = performance.now() + 2600
+          internal.update = (dt, now) => {
+            origUpdate(dt, now)
+            const core = internal.coreModel
+            const ms = performance.now()
+            const t = ms / 1000
+            const setP = (id, val) => {
+              try {
+                if (typeof core.setParameterValueById === 'function') core.setParameterValueById(id, val)
+              } catch {}
+            }
+            const addP = (id, delta) => {
+              try {
+                if (typeof core.addParameterValueById === 'function') core.addParameterValueById(id, delta)
+                else if (typeof core.setParameterValueById === 'function') core.setParameterValueById(id, delta)
+              } catch {}
+            }
+
+            setP('ParamMouthOpenY', appState.isSpeaking ? Math.min(1, Math.max(0, appState.mouthOpenY)) : 0)
+
+            const motionActive = ms < appState.motionPlayingUntil
+            const swayWeight = motionActive ? 0.25 : 1.0
+            addP('ParamAngleX', (Math.sin(t * 0.8) * 3.5 + appState.pointerX * 6) * swayWeight)
+            addP('ParamAngleY', (Math.cos(t * 0.65) * 2.5 + appState.pointerY * 4) * swayWeight)
+            addP('ParamEyeBallX', appState.pointerX * 0.55)
+            addP('ParamEyeBallY', appState.pointerY * 0.4)
+            setP('ParamBreath', (Math.sin(t * 2.0) + 1) * 0.5)
+
+            let eyeOpen = 1
+            if (ms > nextBlink) {
+              const elapsed = ms - nextBlink
+              if (elapsed < 130) eyeOpen = Math.max(0.06, 1 - Math.sin((elapsed / 130) * Math.PI))
+              else nextBlink = ms + 2500 + Math.random() * 2400
+            }
+            if (eyeOpen < 0.99) {
+              setP('ParamEyeLOpen', eyeOpen)
+              setP('ParamEyeROpen', eyeOpen)
+            }
+          }
+        }
+
+        appState.live2dApp = app
+        appState.live2dModel = model
+        appState.live2dReady = true
+        els.fallbackCanvas.style.display = 'none'
+        els.avatarEngineTag.textContent = `Live2D · ${(modelFile || '红莉栖').replace('.model3.json', '')}`
+        applyLive2dAction('smile1', 'neutral', 'init')
+      } catch (err) {
+        els.fallbackCanvas.style.display = 'block'
+        els.avatarEngineTag.textContent = `备用视图（${err.message.slice(0, 22)}）`
+      }
+    }
+
+    function getConfigs() {
+      const sel = els.dshModelSelect.value
+      let dshProvider = ''
+      let dshModel = ''
+      if (sel && sel.includes('::')) {
+        const idx = sel.indexOf('::')
+        dshProvider = sel.slice(0, idx)
+        dshModel = sel.slice(idx + 2)
+      }
+      return {
+        llmConfig: {
+          mode: els.llmMode.value,
+          dshProvider,
+          dshModel,
+          model: els.llmModel.value.trim(),
+          visionModel: els.llmVisionModel.value.trim(),
+          apiKey: els.llmApiKey.value.trim(),
+        },
+        ttsConfig: {
+          provider: els.ttsProvider.value,
+          voice: els.ttsVoice.value.trim(),
+          apiKey: els.ttsApiKey.value.trim(),
+        },
+        asrConfig: {
+          provider: els.asrProvider.value,
+          baseUrl: els.asrBaseUrl.value.trim(),
+          model: els.asrModel.value.trim(),
+          apiKey: els.asrApiKey.value.trim(),
+        },
+        personaName: els.personaName.value.trim() || 'Amadeus（牧濑红莉栖）',
+        personaStyle: els.personaStyle.value.trim(),
+      }
+    }
+
+    function syncControlButtons() {
+      if (appState.voiceEnabled) {
+        els.voiceToggleLabel.textContent = '关闭全双工语音通话'
+        els.voiceToggleBtn.classList.remove('primary')
+        els.voiceToggleBtn.classList.add('active')
+        els.composerMicBtn.classList.remove('primary')
+        els.composerMicBtn.classList.add('active')
+        els.composerMicBtn.title = '全双工语音进行中（点击关闭）'
+      } else {
+        els.voiceToggleLabel.textContent = '开启全双工语音通话'
+        els.voiceToggleBtn.classList.remove('active')
+        els.voiceToggleBtn.classList.add('primary')
+        els.composerMicBtn.classList.remove('active')
+        els.composerMicBtn.classList.add('primary')
+        els.composerMicBtn.title = '开启全双工语音通话'
+      }
+      const busy = appState.isSpeaking || appState.isThinking
+      els.bargeInBtn.classList.toggle('hot', busy)
+      els.composerStopBtn.classList.toggle('hot', busy)
+    }
+
+    function updateBadge() {
+      if (appState.useParentAudioHost) {
+        try {
+          window.parent.postMessage(
+            { type: 'amadeus:host-thinking', thinking: appState.isThinking, generation: appState.generation },
+            window.location.origin,
+          )
+        } catch {}
+      }
+      els.statusDot.className = 'status-dot'
+      els.rxTrackDot.className = 'status-dot'
+      els.txTrackDot.className = 'status-dot'
+      els.rxTrackChip.classList.toggle('rx-on', appState.voiceEnabled)
+      els.txTrackChip.classList.toggle('tx-on', appState.isSpeaking || appState.isThinking)
+
+      if (appState.voiceEnabled) {
+        els.rxTrackDot.classList.add('listening')
+        els.rxTrackLabel.textContent = appState.isTranscribing
+          ? '聆听通道: 本机 Whisper 转写中'
+          : appState.isCapturingSpeech
+            ? '聆听通道: 检测到人声（AEC 采集）'
+            : '聆听通道: 全双工实时聆听（AEC）'
+      } else {
+        els.rxTrackLabel.textContent = '聆听通道: 待机'
+      }
+
+      if (appState.isSpeaking) {
+        els.txTrackDot.classList.add('speaking')
+        els.txTrackLabel.textContent = '发言通道: Fish Audio 播报中'
+      } else if (appState.isThinking) {
+        els.txTrackDot.classList.add('thinking')
+        els.txTrackLabel.textContent = '发言通道: DSH 模型组织语言中'
+      } else {
+        els.txTrackLabel.textContent = '发言通道: 待机'
+      }
+
+      if (appState.isSpeaking && appState.voiceEnabled) {
+        els.statusDot.classList.add('speaking')
+        els.stateBadgeText.textContent = '全双工并发：播报中 · 随时开口打断'
+      } else if (appState.isSpeaking) {
+        els.statusDot.classList.add('speaking')
+        els.stateBadgeText.textContent = '正在说话 · Fish Audio 播放中'
+      } else if (appState.isThinking) {
+        els.statusDot.classList.add('thinking')
+        els.stateBadgeText.textContent = 'DSH 模型思考与语言组织中...'
+      } else if (appState.voiceEnabled) {
+        els.statusDot.classList.add('listening')
+        els.stateBadgeText.textContent = appState.isCapturingSpeech
+          ? '正在听你说话...'
+          : '全双工聆听中 · 请直接开口说话'
+      } else {
+        els.stateBadgeText.textContent = '待机 · 点击麦克风开启全双工语音'
+      }
+      syncControlButtons()
+    }
+
+    function appendMessage(role, text, metaText = '') {
+      const div = document.createElement('div')
+      div.className = `msg ${role}`
+      const body = document.createElement('div')
+      body.textContent = text
+      div.appendChild(body)
+      const meta = document.createElement('div')
+      meta.className = 'msg-meta'
+      meta.textContent = metaText
+      if (metaText) div.appendChild(meta)
+      els.messages.appendChild(div)
+      els.messages.scrollTop = els.messages.scrollHeight
+      return { div, body, meta }
+    }
+
+    function syncWorkspacesUi(workspaces) {
+      if (!Array.isArray(workspaces)) return
+      appState.dshWorkspaces = workspaces
+      const prev = els.workspaceSelect.value
+      els.workspaceSelect.innerHTML = '<option value="">工作区: 自动路由 (Deliberation)</option>'
+      for (const ws of workspaces) {
+        const opt = document.createElement('option')
+        opt.value = ws.id
+        opt.textContent = `工作区: ${ws.title}`
+        els.workspaceSelect.appendChild(opt)
+      }
+      if (prev && workspaces.some((w) => w.id === prev)) {
+        els.workspaceSelect.value = prev
+      }
+    }
+
+    function upsertDshTask(task) {
+      if (!task || !task.taskId) return
+      const idx = appState.dshTasks.findIndex((t) => t.taskId === task.taskId)
+      if (idx >= 0) appState.dshTasks[idx] = task
+      else appState.dshTasks.unshift(task)
+      appState.dshTasks = appState.dshTasks.slice(0, 6)
+      renderTaskTray()
+    }
+
+    function jumpToDshSession(sessionId) {
+      if (!sessionId) return
+      try {
+        window.parent.postMessage({ type: 'amadeus:open-session', sessionId }, window.location.origin)
+      } catch {}
+    }
+
+    async function refreshDshSessionsList() {
+      try {
+        const res = await (await fetch(apiUrl('/api/dsh/workspaces'))).json()
+        if (Array.isArray(res.workspaces)) syncWorkspacesUi(res.workspaces)
+        if (Array.isArray(res.sessions)) appState.dshSessions = res.sessions.slice(0, 14)
+        renderTaskTray()
+      } catch {}
+    }
+
+    async function refreshTopologyRuntime() {
+      try {
+        const res = await fetch(apiUrl('/api/topology/runtime'))
+        appState.topologyRuntime = await res.json()
+      } catch (err) {
+        appState.topologyStatusNote = `加载动态拓扑运行时失败: ${err.message}`
+      }
+      renderTaskTray()
+    }
+
+    async function connectSiteChannelAction(siteIdRaw) {
+      const siteId = String(siteIdRaw || '').trim()
+      if (!siteId) return
+      try {
+        const res = await fetch(apiUrl('/api/channels/site/connect'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ siteId, label: siteId }),
+        })
+        const json = await res.json()
+        if (json.runtime) appState.topologyRuntime = { ok: true, ...json.runtime }
+        appState.topologyStatusNote = json.ok
+          ? `已动态挂载新通道 ${json.channel.inputCapabilityId} / ${json.channel.outputCapabilityId}（零代码改动）`
+          : `挂载失败: ${json.error || 'unknown'}`
+      } catch (err) {
+        appState.topologyStatusNote = `挂载异常: ${err.message}`
+      }
+      renderTaskTray()
+    }
+
+    async function synthesizeAndMountAction(goalRaw) {
+      const goal = String(goalRaw || '').trim()
+      if (!goal) return
+      try {
+        const res = await fetch(apiUrl('/api/topology/synthesize'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ goal }),
+        })
+        const json = await res.json()
+        if (json.runtime) appState.topologyRuntime = { ok: true, ...json.runtime }
+        if (Array.isArray(json.receipts) && json.receipts.length > 0) renderReceipts(json.receipts)
+        appState.topologyStatusNote = json.ok
+          ? `动态合成并挂载成功 (rev#${json.topology.revision}, 8/8校验): ${json.reasoning}`
+          : `合成/编译拒绝: ${json.message || json.error || 'unknown'}`
+      } catch (err) {
+        appState.topologyStatusNote = `动态合成异常: ${err.message}`
+      }
+      renderTaskTray()
+    }
+
+    async function resolveActiveCheckpoint(decision) {
+      const cps = Array.isArray(appState.sharedWorkspace?.pendingCheckpoints)
+        ? appState.sharedWorkspace.pendingCheckpoints
+        : []
+      const cp = cps[0]
+      if (!cp) return
+      let steerText = ''
+      if (decision === 'steer') {
+        steerText = window.prompt(`为 1B 检查点「${cp.title}」输入改参/纠偏约束：`, '只读查询并汇报，不要执行写/删操作') || ''
+        if (!steerText.trim()) return
+      }
+      try {
+        const res = await fetch(apiUrl('/api/workspace/checkpoint/resolve'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ checkpointId: cp.checkpointId, decision, ...(steerText ? { steerText } : {}) }),
+        })
+        const json = await res.json()
+        if (Array.isArray(json.receipts) && json.receipts.length > 0) renderReceipts(json.receipts)
+        pushTelemetryTag(`1B:${decision}`, 'receipt')
+      } catch {}
+    }
+
+    els.cpApproveBtn.onclick = () => void resolveActiveCheckpoint('approve')
+    els.cpSteerBtn.onclick = () => void resolveActiveCheckpoint('steer')
+    els.cpCancelBtn.onclick = () => void resolveActiveCheckpoint('cancel')
+
+    for (const btn of [els.tabLiveBtn, els.tabTasksBtn, els.tabWorkspaceBtn, els.tabTopologyBtn, els.tabSessionsBtn]) {
+      btn.onclick = () => {
+        appState.activeTrayTab = btn.dataset.trayTab || 'live'
+        if (appState.activeTrayTab === 'sessions') void refreshDshSessionsList()
+        if (appState.activeTrayTab === 'topology') void refreshTopologyRuntime()
+        renderTaskTray()
+      }
+    }
+
+    function renderCheckpointBanner() {
+      const cps = Array.isArray(appState.sharedWorkspace?.pendingCheckpoints)
+        ? appState.sharedWorkspace.pendingCheckpoints
+        : []
+      if (cps.length === 0) {
+        els.checkpointBanner.classList.remove('visible')
+        return
+      }
+      const cp = cps[0]
+      els.checkpointTitle.textContent = `1B 焦点检查点 (${cp.kind}) · ${cp.title}`
+      els.checkpointMeta.textContent = `${cp.toolName || '意图/异常'} · frame#${cp.frameRevision}`
+      els.checkpointSummary.textContent = cp.summary
+      els.checkpointBanner.classList.add('visible')
+    }
+
+    function renderQuestionBanner() {
+      if (!els.questionBanner || !els.questionOptions) return
+      const qs = Array.isArray(appState.pendingUserQuestions)
+        ? appState.pendingUserQuestions.filter((q) => q && (q.state === 'open' || q.state === 'pending'))
+        : []
+      if (qs.length === 0) {
+        els.questionBanner.classList.remove('visible')
+        return
+      }
+      const q = qs[0]
+      const firstItem = Array.isArray(q.questions) ? q.questions[0] : null
+      els.questionTitle.textContent = `原生提问镜像 · ${q.sessionTitle || q.sessionId || '工作会话'}`
+      els.questionMeta.textContent = qs.length > 1 ? `1 / ${qs.length}` : '双端同步'
+      els.questionSummary.textContent = (firstItem && firstItem.question) || '有待确认的问题'
+      els.questionOptions.textContent = ''
+      const opts = Array.isArray(firstItem?.options) ? firstItem.options : []
+      for (const opt of opts) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'btn mini primary'
+        btn.textContent = opt.label
+        btn.onclick = () => {
+          void fetch(apiUrl('/api/dsh/questions/answer'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              questionId: q.questionId,
+              answers: [{ id: firstItem.id, selected: [opt.label] }],
+              answeredBy: 'user-ui',
+            }),
+          }).catch(() => {})
+        }
+        els.questionOptions.appendChild(btn)
+      }
+      els.questionBanner.classList.add('visible')
+    }
+
+    function renderTaskTray() {
+      const tasks = Array.isArray(appState.dshTasks) ? appState.dshTasks : []
+      const facts = Array.isArray(appState.sharedWorkspace?.sharedFacts) ? appState.sharedWorkspace.sharedFacts : []
+      const focusItems = Array.isArray(appState.sharedWorkspace?.focus) ? appState.sharedWorkspace.focus : []
+      const peripheralItems = Array.isArray(appState.sharedWorkspace?.peripheral) ? appState.sharedWorkspace.peripheral : []
+      const liveActs = Array.isArray(appState.sharedWorkspace?.liveActivities) ? appState.sharedWorkspace.liveActivities : []
+      const pendingCps = Array.isArray(appState.sharedWorkspace?.pendingCheckpoints) ? appState.sharedWorkspace.pendingCheckpoints : []
+      const deliveryStats = appState.sharedWorkspace?.deliveryStats || null
+      const toolsCount = Array.isArray(appState.sharedWorkspace?.registeredDshTools)
+        ? appState.sharedWorkspace.registeredDshTools.length
+        : 0
+
+      renderCheckpointBanner()
+      renderQuestionBanner()
+
+      els.tabLiveBtn.textContent = `实时焦点 (${focusItems.length}/${liveActs.length})`
+      els.tabTasksBtn.textContent = `后台任务 (${tasks.length})`
+      els.tabWorkspaceBtn.textContent = `共享工作空间 (${facts.length})`
+      els.trayToolsCount.textContent = String(toolsCount)
+      const mcpCount = Array.isArray(appState.sharedWorkspace?.mountedMcpTools)
+        ? appState.sharedWorkspace.mountedMcpTools.length
+        : 0
+      els.traySyncState.textContent = appState.sharedWorkspace?.systemPromptInjected
+        ? `实时注入 · MCP ${mcpCount}`
+        : `就绪 · MCP ${mcpCount}`
+
+      const rt = appState.routeTelemetry
+      if (rt) {
+        els.trayRouteState.textContent =
+          rt.mode === 'fast-direct'
+            ? '快通道直连 · 1x LLM'
+            : rt.mode === 'checkpoint-negotiate'
+              ? '1B 检查点协商'
+              : '混合双轨编排'
+      }
+
+      els.tabLiveBtn.classList.toggle('selected', appState.activeTrayTab === 'live')
+      els.tabTasksBtn.classList.toggle('selected', appState.activeTrayTab === 'tasks')
+      els.tabWorkspaceBtn.classList.toggle('selected', appState.activeTrayTab === 'workspace')
+      els.tabTopologyBtn.classList.toggle('selected', appState.activeTrayTab === 'topology')
+      els.tabSessionsBtn.classList.toggle('selected', appState.activeTrayTab === 'sessions')
+
+      els.trayList.innerHTML = ''
+
+      if (appState.activeTrayTab === 'live') {
+        const statsCard = document.createElement('div')
+        statsCard.className = 'task-card'
+        const main = document.createElement('div')
+        main.className = 'task-main'
+        const head = document.createElement('div')
+        head.className = 'task-head'
+        head.textContent = `全局工作空间闭环 · Frame #${appState.sharedWorkspace?.frameRevision ?? 0}`
+        const meta = document.createElement('div')
+        meta.className = 'task-meta'
+        const ds = deliveryStats
+          ? `参与者 ${deliveryStats.participantCount} · 投递 ${deliveryStats.totalDeliveries} · 收执 ${deliveryStats.receivedCount} · 生效 ${deliveryStats.appliedCount} · 再整合 ${deliveryStats.reintegratedCount}`
+          : '等待工作空间事件'
+        meta.textContent = `焦点 ${focusItems.length}/4 · 外围 ${peripheralItems.length}/8 · 1B 待定 ${pendingCps.length} · ${ds}`
+        main.appendChild(head)
+        main.appendChild(meta)
+        statsCard.appendChild(main)
+        els.trayList.appendChild(statsCard)
+
+        for (const f of focusItems) {
+          const card = document.createElement('div')
+          card.className = `task-card ${f.classification === 'dsh-checkpoint' ? 'error' : 'running'}`
+          const m = document.createElement('div')
+          m.className = 'task-main'
+          const h = document.createElement('div')
+          h.className = 'task-head'
+          h.innerHTML = `<span class="task-badge ${f.classification === 'dsh-checkpoint' ? 'error' : 'running'}">Focus P${f.priority}</span><span>${f.classification}</span>`
+          const s = document.createElement('div')
+          s.className = 'task-summary'
+          s.textContent = f.summary
+          m.appendChild(h)
+          m.appendChild(s)
+          card.appendChild(m)
+          els.trayList.appendChild(card)
+        }
+
+        for (const act of liveActs.slice(0, 6)) {
+          const card = document.createElement('div')
+          card.className = `task-card ${act.phase === 'calling-tool' || act.phase === 'thinking' ? 'running' : ''}`
+          const m = document.createElement('div')
+          m.className = 'task-main'
+          const h = document.createElement('div')
+          h.className = 'task-head'
+          const b = document.createElement('span')
+          b.className = `task-badge ${act.phase === 'awaiting-checkpoint' ? 'error' : 'running'}`
+          b.textContent = act.phase
+          const t = document.createElement('span')
+          t.textContent = `${act.title}${act.currentTool ? ' · ' + act.currentTool : ''}`
+          h.appendChild(b)
+          h.appendChild(t)
+          m.appendChild(h)
+          if (Array.isArray(act.recentSteps) && act.recentSteps.length > 0) {
+            const trace = document.createElement('div')
+            trace.className = 'step-trace'
+            for (const st of act.recentSteps.slice(-4)) {
+              const chip = document.createElement('span')
+              chip.className = `step-chip${st.highRisk ? ' risk' : ''}`
+              chip.textContent = `${st.kind}: ${st.label}`
+              trace.appendChild(chip)
+            }
+            m.appendChild(trace)
+          }
+          card.appendChild(m)
+          const actions = document.createElement('div')
+          actions.className = 'task-actions'
+          const steerBtn = document.createElement('button')
+          steerBtn.className = 'btn mini'
+          steerBtn.type = 'button'
+          steerBtn.textContent = '改口纠偏'
+          steerBtn.onclick = () => {
+            const txt = window.prompt(`修订意图并在下一合法步边界纠偏「${act.title}」：`)
+            if (txt && txt.trim()) {
+              void fetch(apiUrl('/api/workspace/intent/revise'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ goal: txt.trim(), sessionId: act.sessionId, steerText: txt.trim() }),
+              }).catch(() => {})
+            }
+          }
+          actions.appendChild(steerBtn)
+          card.appendChild(actions)
+          els.trayList.appendChild(card)
+        }
+
+        if (focusItems.length === 0 && liveActs.length === 0) {
+          const empty = document.createElement('div')
+          empty.className = 'tray-empty'
+          empty.textContent = '实时活动账本已就绪。后台会话调用工具时，步骤会零模型成本折叠到此，高风险动作或连续报错将自动升入 Focus。'
+          els.trayList.appendChild(empty)
+        }
+        return
+      }
+
+      if (appState.activeTrayTab === 'topology') {
+        const rt = appState.topologyRuntime
+        const sp = appState.selfPipeline || rt?.selfPipeline || null
+
+        /* 0. PRIMARY: Amadeus's Own Situational Self-Reconfiguring Pipeline (Pipecat FrameProcessor/ParallelPipeline + LiveKit steering). */
+        const selfCard = document.createElement('div')
+        selfCard.className = 'task-card running'
+        const selfMain = document.createElement('div')
+        selfMain.className = 'task-main'
+        const selfHead = document.createElement('div')
+        selfHead.className = 'task-head'
+        const profileLabels = {
+          'direct-speech': '直连快通道 (1x LLM)',
+          'voice-full-duplex': '全双工语音直连',
+          'parallel-session-steer': '双轨纠偏探查 (ParallelPipeline)',
+          'parallel-work-orchestration': '双轨跨会话协作 (ParallelPipeline)',
+          'vision-sensory-attached': '视觉感知挂载 (原图隔离)',
+          'checkpoint-guard': '1B 机械守卫接管',
+        }
+        const curProfile = sp?.profile || 'direct-speech'
+        selfHead.innerHTML = `<span class="task-badge running">自适配 rev#${sp?.revision ?? 0}</span><span>Amadeus 自身情境管线 · ${profileLabels[curProfile] || curProfile}</span><span class="task-badge">${sp?.interactionMode === 'voice-full-duplex' ? '语音全双工' : '文本/混合'}</span>`
+        selfMain.appendChild(selfHead)
+
+        const selfReason = document.createElement('div')
+        selfReason.className = 'task-meta'
+        selfReason.textContent = sp?.reason || '按当前对话情境动态编排自身组件搭配、并行支路与控制平面'
+        selfMain.appendChild(selfReason)
+
+        const selfPre = document.createElement('div')
+        selfPre.className = 'topo-pre'
+        const branchLines = Array.isArray(sp?.branches) && sp.branches.length > 0
+          ? sp.branches.map((b, i) => `支路${i + 1}[${b.relationKind}]: ${b.stages.join(' -> ')}`)
+          : ['支路1[direct-data]: input -> speech-composer -> output']
+        const ctrlLines = Array.isArray(sp?.recentControlFrames) && sp.recentControlFrames.length > 0
+          ? [`控制帧(${sp.recentControlFrames.length}): ` + sp.recentControlFrames.slice(-3).map((c) => `${c.kind}(G#${c.generation})`).join(' | ')]
+          : ['控制帧: InterruptionFrame / SteeringFrame / TopologyReconfigFrame 就绪']
+        const histLines = Array.isArray(sp?.history) && sp.history.length > 0
+          ? ['最近自重排: ' + sp.history.slice(-3).map((h) => `r${h.revision}:${h.profile}${h.compiledOnRuntime ? '(8/8)' : ''}`).join(' -> ')]
+          : []
+        selfPre.textContent = [...branchLines, ...ctrlLines, ...histLines].join('\n')
+        selfMain.appendChild(selfPre)
+        selfCard.appendChild(selfMain)
+        els.trayList.appendChild(selfCard)
+
+        if (!rt) {
+          const loading = document.createElement('div')
+          loading.className = 'tray-empty'
+          loading.textContent = '正在读取实时组件目录与已挂载动态拓扑...'
+          els.trayList.appendChild(loading)
+          void refreshTopologyRuntime()
+          return
+        }
+
+        /* 1. Secondary expandable section: Dynamic External Channel & Custom Goal Synthesis. */
+        const extDetails = document.createElement('details')
+        extDetails.style.cssText = 'border:1px solid var(--border-1);border-radius:10px;padding:6px 8px;background:var(--surface-1);'
+        const extSummary = document.createElement('summary')
+        extSummary.style.cssText = 'cursor:pointer;font-size:11.5px;font-weight:600;color:var(--text-2);user-select:none;'
+        extSummary.textContent = `扩展编排 · 实时目录(${rt.catalog?.inputChannels?.length ?? 0}入/${rt.catalog?.processing?.length ?? 0}处/${rt.catalog?.outputChannels?.length ?? 0}出) · 已挂拓扑 ${rt.mountedTopologies?.length ?? 0}`
+        extDetails.appendChild(extSummary)
+
+        const catCard = document.createElement('div')
+        catCard.className = 'task-card'
+        catCard.style.marginTop = '6px'
+        const catMain = document.createElement('div')
+        catMain.className = 'task-main'
+        const catHead = document.createElement('div')
+        catHead.className = 'task-head'
+        catHead.textContent = '按需接入外部通道或手动触发动态合成'
+        catMain.appendChild(catHead)
+
+        const siteRow = document.createElement('div')
+        siteRow.style.cssText = 'display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:4px;'
+        const siteInput = document.createElement('input')
+        siteInput.type = 'text'
+        siteInput.placeholder = '新外部通道标识（如 bilibili-room / discord-lab）'
+        siteInput.style.cssText = 'flex:1;min-width:160px;height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--border-1);font-size:11.5px;'
+        const siteBtn = document.createElement('button')
+        siteBtn.type = 'button'
+        siteBtn.className = 'btn mini'
+        siteBtn.textContent = '接入新通道'
+        siteBtn.onclick = () => void connectSiteChannelAction(siteInput.value)
+        siteRow.appendChild(siteInput)
+        siteRow.appendChild(siteBtn)
+        catMain.appendChild(siteRow)
+
+        if (Array.isArray(rt.siteChannels) && rt.siteChannels.length > 0) {
+          const chips = document.createElement('div')
+          chips.className = 'step-trace'
+          for (const ch of rt.siteChannels) {
+            const chip = document.createElement('span')
+            chip.className = 'step-chip'
+            chip.textContent = `通道 ${ch.siteId} (${ch.audienceScope}) · 已投递 ${ch.deliveries?.length ?? 0}`
+            chips.appendChild(chip)
+          }
+          catMain.appendChild(chips)
+        }
+
+        const synthRow = document.createElement('div')
+        synthRow.style.cssText = 'display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px;'
+        const goalInput = document.createElement('input')
+        goalInput.type = 'text'
+        goalInput.placeholder = '自定义目标动态合成（如：直连语言组件快速回复，同时旁路观察工作空间）'
+        goalInput.style.cssText = 'flex:1;min-width:190px;height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--border-1);font-size:11.5px;'
+        const synthBtn = document.createElement('button')
+        synthBtn.type = 'button'
+        synthBtn.className = 'btn mini primary'
+        synthBtn.textContent = '动态合成并挂载'
+        synthBtn.onclick = () => void synthesizeAndMountAction(goalInput.value)
+        synthRow.appendChild(goalInput)
+        synthRow.appendChild(synthBtn)
+        catMain.appendChild(synthRow)
+
+        if (appState.topologyStatusNote) {
+          const note = document.createElement('div')
+          note.className = 'task-meta'
+          note.style.marginTop = '4px'
+          note.textContent = appState.topologyStatusNote
+          catMain.appendChild(note)
+        }
+        catCard.appendChild(catMain)
+        extDetails.appendChild(catCard)
+        els.trayList.appendChild(extDetails)
+
+        /* 2. Active mounted topologies (live rev, edges, relations, execute / amend / save / unmount). */
+        const mountedList = Array.isArray(rt.mountedTopologies) ? rt.mountedTopologies : []
+        for (const t of mountedList) {
+          const card = document.createElement('div')
+          card.className = 'task-card running'
+          const m = document.createElement('div')
+          m.className = 'task-main'
+          const h = document.createElement('div')
+          h.className = 'task-head'
+          h.innerHTML = `<span class="task-badge running">rev#${t.revision}</span><span>${t.label}</span><span class="task-badge">${t.checksRun?.length ?? 8}/8校验 · 跑${t.runsCount}次</span>`
+          m.appendChild(h)
+          const pre = document.createElement('div')
+          pre.className = 'topo-pre'
+          pre.textContent = [
+            `边 (${t.edges.length}): ` + t.edges.map((e) => `${e.from} -> ${e.to}`).join(' | '),
+            `WS关系 (${t.workspaceRelations.length}): ` + (t.workspaceRelations.length ? t.workspaceRelations.map((r) => `${r.nodePath}[${r.readFields.join(',')}]`).join('; ') : '无（纯直连）'),
+            `Session关系 (${t.sessionRelations.length}): ` + (t.sessionRelations.length ? t.sessionRelations.map((r) => `${r.from}--${r.delivery}-->${r.to.sessionId || r.to.nodePath}`).join('; ') : '无'),
+          ].join('\n')
+          m.appendChild(pre)
+          card.appendChild(m)
+
+          const acts = document.createElement('div')
+          acts.className = 'task-actions'
+          const runBtn = document.createElement('button')
+          runBtn.type = 'button'
+          runBtn.className = 'btn mini'
+          runBtn.textContent = '实跑'
+          runBtn.onclick = async () => {
+            const msg = window.prompt(`向拓扑「${t.label}」注入一条测试消息：`, '你好红莉栖，测试动态直连回复')
+            if (!msg) return
+            const r = await (await fetch(apiUrl('/api/topology/execute'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ topologyId: t.topologyId, text: msg }),
+            })).json()
+            if (r.runtime) appState.topologyRuntime = { ok: true, ...r.runtime }
+            appState.topologyStatusNote = r.ok ? `实跑成功 (${r.elapsedMs}ms, rev#${r.revision})` : `实跑失败: ${r.error}`
+            renderTaskTray()
+          }
+          const amendBtn = document.createElement('button')
+          amendBtn.type = 'button'
+          amendBtn.className = 'btn mini'
+          amendBtn.textContent = '热修订'
+          amendBtn.onclick = async () => {
+            const nextGoal = window.prompt(`CAS 热修订拓扑「${t.label}」(当前 rev#${t.revision}) 新目标：`, `${t.label} 同时旁路观察工作空间`)
+            if (!nextGoal) return
+            const r = await (await fetch(apiUrl('/api/topology/amend'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ topologyId: t.topologyId, expectedRevision: t.revision, goal: nextGoal }),
+            })).json()
+            if (r.runtime) appState.topologyRuntime = { ok: true, ...r.runtime }
+            if (Array.isArray(r.receipts)) renderReceipts(r.receipts)
+            appState.topologyStatusNote = r.ok ? `热修订成功 rev#${r.previousRevision} -> rev#${r.topology.revision}` : `修订失败: ${r.message}`
+            renderTaskTray()
+          }
+          const saveBtn = document.createElement('button')
+          saveBtn.type = 'button'
+          saveBtn.className = 'btn mini'
+          saveBtn.textContent = '存为常用'
+          saveBtn.onclick = async () => {
+            const r = await (await fetch(apiUrl('/api/topology/templates/save'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ topologyId: t.topologyId, label: t.label }),
+            })).json()
+            if (r.runtime) appState.topologyRuntime = { ok: true, ...r.runtime }
+            appState.topologyStatusNote = r.ok ? `已保存为可复用常用拓扑「${r.template.label}」` : `保存失败`
+            renderTaskTray()
+          }
+          const delBtn = document.createElement('button')
+          delBtn.type = 'button'
+          delBtn.className = 'btn mini danger'
+          delBtn.textContent = '卸载'
+          delBtn.onclick = async () => {
+            const r = await (await fetch(apiUrl('/api/topology/unmount'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ topologyId: t.topologyId }),
+            })).json()
+            if (r.runtime) appState.topologyRuntime = { ok: true, ...r.runtime }
+            if (Array.isArray(r.receipts)) renderReceipts(r.receipts)
+            appState.topologyStatusNote = r.ok ? `已卸载并排干拓扑 ${t.topologyId}` : `卸载失败`
+            renderTaskTray()
+          }
+          acts.appendChild(runBtn)
+          acts.appendChild(amendBtn)
+          acts.appendChild(saveBtn)
+          acts.appendChild(delBtn)
+          card.appendChild(acts)
+          els.trayList.appendChild(card)
+        }
+
+        /* 3. Optional saved reusable templates (user-pinned, never a fixed mode switch). */
+        const tpls = Array.isArray(rt.savedTemplates) ? rt.savedTemplates : []
+        if (tpls.length > 0) {
+          const tplBar = document.createElement('div')
+          tplBar.className = 'topo-presets'
+          for (const tpl of tpls) {
+            const b = document.createElement('button')
+            b.type = 'button'
+            b.className = 'btn mini'
+            b.textContent = `复用常用: ${tpl.label}`
+            b.onclick = async () => {
+              const r = await (await fetch(apiUrl('/api/topology/templates/instantiate'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ templateId: tpl.templateId }),
+              })).json()
+              if (r.runtime) appState.topologyRuntime = { ok: true, ...r.runtime }
+              appState.topologyStatusNote = r.ok ? `已从常用模板重新挂载「${tpl.label}」` : `挂载失败: ${r.message}`
+              renderTaskTray()
+            }
+            tplBar.appendChild(b)
+          }
+          els.trayList.appendChild(tplBar)
+        }
+        return
+      }
+
+      if (appState.activeTrayTab === 'tasks') {
+        if (tasks.length === 0) {
+          const empty = document.createElement('div')
+          empty.className = 'tray-empty'
+          empty.textContent = '暂无运行中的跨会话任务。直接向 Amadeus 交代查课表、读项目、改代码或看邮件即可异步调度 DSH 代理干活。'
+          els.trayList.appendChild(empty)
+          return
+        }
+        const labelByStatus = {
+          queued: '排队中',
+          running: 'DSH 执行中',
+          completed: '已完成',
+          cancelled: '已停止',
+          error: '执行出错',
+        }
+        for (const task of tasks) {
+          const card = document.createElement('div')
+          card.className = `task-card ${task.status}`
+          const main = document.createElement('div')
+          main.className = 'task-main'
+
+          const head = document.createElement('div')
+          head.className = 'task-head'
+          const badge = document.createElement('span')
+          badge.className = `task-badge ${task.status}`
+          badge.textContent = labelByStatus[task.status] || task.status
+          const title = document.createElement('span')
+          title.textContent = task.title
+          head.appendChild(badge)
+          head.appendChild(title)
+          if (task.workspaceTitle) {
+            const wsBadge = document.createElement('span')
+            wsBadge.className = 'task-badge'
+            wsBadge.textContent = task.workspaceTitle
+            head.appendChild(wsBadge)
+          }
+          main.appendChild(head)
+
+          const meta = document.createElement('div')
+          meta.className = 'task-meta'
+          const toolsStr =
+            Array.isArray(task.toolCalls) && task.toolCalls.length > 0
+              ? ` · 工具: ${task.toolCalls.join(', ')}`
+              : ''
+          meta.textContent = `${task.lastActivity || ''} · 会话 ${String(task.sessionId || '').slice(0, 14)}${toolsStr}`
+          main.appendChild(meta)
+
+          if (task.summary) {
+            const sum = document.createElement('div')
+            sum.className = 'task-summary'
+            sum.textContent = task.summary
+            main.appendChild(sum)
+          }
+          card.appendChild(main)
+
+          const actions = document.createElement('div')
+          actions.className = 'task-actions'
+
+          const openBtn = document.createElement('button')
+          openBtn.className = 'btn mini'
+          openBtn.type = 'button'
+          openBtn.title = '在 DeepSeek Harness 中打开此会话查看完整工具与浏览器过程'
+          openBtn.textContent = '查看会话'
+          openBtn.onclick = () => jumpToDshSession(task.sessionId)
+          actions.appendChild(openBtn)
+
+          if (task.status === 'running' || task.status === 'queued') {
+            const steerBtn = document.createElement('button')
+            steerBtn.className = 'btn mini'
+            steerBtn.type = 'button'
+            steerBtn.title = '向运行中的 DSH 会话发送中途纠偏指令'
+            steerBtn.textContent = '纠偏'
+            steerBtn.onclick = () => {
+              const txt = window.prompt(`向「${task.title}」发送中途纠偏指令：`)
+              if (txt && txt.trim()) {
+                void fetch(apiUrl('/api/dsh/tasks/steer'), {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ taskId: task.taskId, text: txt.trim() }),
+                }).catch(() => {})
+              }
+            }
+            actions.appendChild(steerBtn)
+
+            const stopBtn = document.createElement('button')
+            stopBtn.className = 'btn danger mini'
+            stopBtn.type = 'button'
+            stopBtn.title = '停止此 DSH 后台任务'
+            stopBtn.innerHTML =
+              '<svg class="ic" style="width:12px;height:12px;" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>停止</span>'
+            stopBtn.onclick = () => {
+              void fetch(apiUrl('/api/dsh/tasks/cancel'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ taskId: task.taskId }),
+              }).catch(() => {})
+            }
+            actions.appendChild(stopBtn)
+          }
+          card.appendChild(actions)
+          els.trayList.appendChild(card)
+        }
+        return
+      }
+
+      if (appState.activeTrayTab === 'workspace') {
+        if (facts.length === 0) {
+          const empty = document.createElement('div')
+          empty.className = 'tray-empty'
+          empty.textContent = '共享工作空间暂无跨会话事实。DSH 会话调用 amadeus_workspace_publish 或任务完成后会自动同步到这里。'
+          els.trayList.appendChild(empty)
+          return
+        }
+        for (const f of [...facts].reverse().slice(0, 8)) {
+          const card = document.createElement('div')
+          card.className = 'task-card'
+          const main = document.createElement('div')
+          main.className = 'task-main'
+          const meta = document.createElement('div')
+          meta.className = 'task-meta'
+          meta.textContent = `来源: ${f.originId} · 分类: ${f.classification} · provenance=${f.provenanceKind}`
+          const sum = document.createElement('div')
+          sum.className = 'task-summary'
+          sum.textContent = f.summary
+          main.appendChild(meta)
+          main.appendChild(sum)
+          card.appendChild(main)
+          els.trayList.appendChild(card)
+        }
+        return
+      }
+
+      if (appState.activeTrayTab === 'sessions') {
+        const list = Array.isArray(appState.dshSessions) ? appState.dshSessions : []
+        if (list.length === 0) {
+          const empty = document.createElement('div')
+          empty.className = 'tray-empty'
+          empty.textContent = '正在加载跨工作区 DSH 会话列表...'
+          els.trayList.appendChild(empty)
+          return
+        }
+        for (const s of list.slice(0, 8)) {
+          const card = document.createElement('div')
+          card.className = `task-card ${s.running ? 'running' : ''}`
+          const main = document.createElement('div')
+          main.className = 'task-main'
+          const head = document.createElement('div')
+          head.className = 'task-head'
+          const title = document.createElement('span')
+          title.textContent = s.title || s.sessionId.slice(0, 18)
+          head.appendChild(title)
+          if (s.running) {
+            const b = document.createElement('span')
+            b.className = 'task-badge running'
+            b.textContent = '运行中'
+            head.appendChild(b)
+          }
+          const meta = document.createElement('div')
+          meta.className = 'task-meta'
+          meta.textContent = `${s.sessionId.slice(0, 16)}${s.cwd ? ' · ' + s.cwd : ''}`
+          main.appendChild(head)
+          main.appendChild(meta)
+          card.appendChild(main)
+
+          const actions = document.createElement('div')
+          actions.className = 'task-actions'
+          const readBtn = document.createElement('button')
+          readBtn.className = 'btn mini'
+          readBtn.type = 'button'
+          readBtn.textContent = '读进度'
+          readBtn.onclick = () => {
+            void sendUtterance(`帮我读取会话 ${s.sessionId}（${s.title || '无标题'}）的最新进展并简短告诉我。`, false)
+          }
+          const openBtn = document.createElement('button')
+          openBtn.className = 'btn mini'
+          openBtn.type = 'button'
+          openBtn.textContent = '查看会话'
+          openBtn.onclick = () => jumpToDshSession(s.sessionId)
+          actions.appendChild(readBtn)
+          actions.appendChild(openBtn)
+          card.appendChild(actions)
+          els.trayList.appendChild(card)
+        }
+      }
+    }
+
+    function applyServerState(s) {
+      if (!s) return
+      if (Array.isArray(s.dshWorkspaces)) {
+        syncWorkspacesUi(s.dshWorkspaces)
+      }
+      if (Array.isArray(s.dshTasks)) {
+        appState.dshTasks = s.dshTasks.slice(0, 8)
+      }
+      if (s.sharedWorkspace) {
+        appState.sharedWorkspace = s.sharedWorkspace
+      }
+      if (Array.isArray(s.pendingUserQuestions)) {
+        appState.pendingUserQuestions = s.pendingUserQuestions
+        renderQuestionBanner()
+      }
+      if (s.routeTelemetry) {
+        appState.routeTelemetry = s.routeTelemetry
+      }
+      if (s.selfPipeline) {
+        appState.selfPipeline = s.selfPipeline
+      }
+      if (s.settings && !els.drawerBackdrop.classList.contains('open')) {
+        applyPersistedSettingsToUi(s.settings)
+      }
+      renderTaskTray()
+      if (typeof s.generation === 'number' && s.generation >= appState.generation) {
+        appState.generation = s.generation
+      }
+      els.hudGen.textContent = `G#${appState.generation}`
+      if (typeof s.registeredComponentCount === 'number') {
+        els.hudComps.textContent = String(s.registeredComponentCount)
+      }
+      if (s.localCapabilities) {
+        const cap = s.localCapabilities
+        appState.hasFishAudioLocal = Boolean(cap.hasFishAudioKey)
+        appState.hasDeepSeekLocal = Boolean(cap.hasDeepSeekKey)
+        appState.localAsrReady = Boolean(cap.localAsrReady)
+        appState.nativeCameraReady = Boolean(cap.nativeCameraReady)
+        if (cap.fishVoiceId && !els.ttsVoice.value) els.ttsVoice.value = cap.fishVoiceId
+        els.hudVoice.textContent = cap.hasFishAudioKey
+          ? `Fish Audio (${(cap.fishVoiceId || '').slice(0, 6)}...)`
+          : '浏览器原生'
+        if (cap.localAsrReady) {
+          els.hudAsr.textContent = cap.localAsrLabel || '本地 Whisper'
+          els.hudAsrPill.classList.add('live')
+        } else {
+          els.hudAsr.textContent = '浏览器/云端'
+          if (els.asrProvider.value === 'local-faster-whisper') {
+            els.asrProvider.value = 'browser-native'
+          }
+        }
+        els.localSecretBanner.innerHTML =
+          `宿主受保护凭据与本地能力：Fish Audio <strong>${cap.hasFishAudioKey ? '已就绪' : '未配置'}</strong> · ` +
+          `本机离线 ASR <strong>${cap.localAsrReady ? (cap.localAsrLabel || 'Whisper 已就绪') : '未检测到'}</strong> · ` +
+          `DeepSeek 识图 <strong>${cap.hasDeepSeekKey ? cap.deepseekVisionModel : '未配置'}</strong> · ` +
+          `Live2D <strong>${cap.live2dReady ? cap.live2dModelFile : '未检测到'}</strong>`
+        if (cap.live2dReady && !appState.live2dBooted) {
+          void bootLive2d(cap.live2dModelFile)
+        } else if (!cap.live2dReady && !appState.live2dBooted) {
+          els.fallbackCanvas.style.display = 'block'
+          els.avatarEngineTag.textContent = '净室备用画布'
+        }
+      }
+      if (s.voice) {
+        appState.bargeInCount = Math.max(appState.bargeInCount, s.voice.bargeInCount || 0)
+        els.hudBargeIn.textContent = String(appState.bargeInCount)
+        els.hudDropped.textContent = String(appState.droppedLateChunks + (s.voice.droppedLateChunks || 0))
+        if (Array.isArray(s.voice.recentReceipts) && s.voice.recentReceipts.length > 0) {
+          renderReceipts(s.voice.recentReceipts)
+        }
+      }
+    }
+
+    async function loadDshModels() {
+      try {
+        const data = await (await fetch(apiUrl('/api/dsh-models'))).json()
+        appState.dshModels = data.models || []
+        appState.dshDefault = data.defaultSelection || null
+        els.dshModelSelect.innerHTML = '<option value="">自动选择 DSH 桌面端推荐模型</option>'
+        for (const m of appState.dshModels) {
+          const opt = document.createElement('option')
+          opt.value = `${m.provider}::${m.model}`
+          opt.textContent = `${m.providerName} / ${m.model}${m.supportsImage ? ' (支持识图)' : ''}`
+          els.dshModelSelect.appendChild(opt)
+        }
+        appState.dshModelsLoaded = true
+        if (
+          appState.pendingDshModelValue &&
+          [...els.dshModelSelect.options].some((o) => o.value === appState.pendingDshModelValue)
+        ) {
+          els.dshModelSelect.value = appState.pendingDshModelValue
+        }
+        if (appState.dshDefault) {
+          els.hudModel.textContent = `dsh:${appState.dshDefault.model}`
+        } else if (appState.hasDeepSeekLocal) {
+          els.hudModel.textContent = 'deepseek-flash'
+        } else {
+          els.hudModel.textContent = '离线演示'
+        }
+      } catch {
+        els.hudModel.textContent = '自动路由'
+      }
+    }
+
+    const evSource = new EventSource(apiUrl('/api/events'))
+    evSource.addEventListener('state', (e) => {
+      try { applyServerState(JSON.parse(e.data)) } catch {}
+    })
+    evSource.addEventListener('user_questions_update', (e) => {
+      try {
+        const d = JSON.parse(e.data)
+        if (d && Array.isArray(d.questions)) {
+          appState.pendingUserQuestions = d.questions
+          renderQuestionBanner()
+        }
+      } catch {}
+    })
+    evSource.addEventListener('avatar_action', (e) => {
+      try {
+        const d = JSON.parse(e.data)
+        applyLive2dAction(d.expression, d.motion, d.source || 'sse')
+      } catch {}
+    })
+    evSource.addEventListener('barge_in', (e) => {
+      try {
+        const data = JSON.parse(e.data)
+        if (data.nextGeneration > appState.generation) appState.generation = data.nextGeneration
+        els.hudGen.textContent = `G#${appState.generation}`
+        renderReceipts(data.receipts)
+        applyLive2dAction('surprise', 'surprise', 'barge-in')
+      } catch {}
+    })
+    evSource.addEventListener('settings_updated', (e) => {
+      try {
+        applyPersistedSettingsToUi(JSON.parse(e.data))
+        pushTelemetryTag('设置已同步并持久化', 'receipt')
+      } catch {}
+    })
+    evSource.addEventListener('self_topology', (e) => {
+      try {
+        const sp = JSON.parse(e.data)
+        appState.selfPipeline = sp
+        pushTelemetryTag(`self:${sp.profile}#r${sp.revision}`, 'receipt')
+        if (appState.activeTrayTab === 'topology') renderTaskTray()
+      } catch {}
+    })
+    evSource.addEventListener('dsh_task', (e) => {
+      try {
+        upsertDshTask(JSON.parse(e.data))
+      } catch {}
+    })
+    evSource.addEventListener('workspace_checkpoint', (e) => {
+      try {
+        const cp = JSON.parse(e.data)
+        if (cp && cp.status === 'pending') {
+          pushTelemetryTag(`1B:${cp.kind}`, 'receipt')
+          applyLive2dAction('surprise', 'surprise', 'checkpoint')
+        }
+      } catch {}
+    })
+    evSource.addEventListener('proactive_report', (e) => {
+      try {
+        const r = JSON.parse(e.data)
+        const gen = typeof r.generation === 'number' ? r.generation : appState.generation
+        const toolsNote =
+          Array.isArray(r.toolCalls) && r.toolCalls.length > 0 ? ` · 工具:${r.toolCalls.slice(0, 3).join(',')}` : ''
+        const meta = `Amadeus · DSH任务汇报 · ${r.title}${toolsNote} · 会话 ${String(r.sessionId || '').slice(0, 12)}`
+        appendMessage('assistant', r.text || '后台任务已完成。', meta)
+        if (r.live2d) {
+          applyLive2dAction(r.live2d.expression, r.live2d.motion, 'dsh-report')
+        }
+        pushTelemetryTag(`dsh:${r.status}`, 'receipt')
+        if (Array.isArray(r.sentences) && !appState.isCapturingSpeech) {
+          for (const sent of r.sentences) {
+            enqueueSentenceSpeech(sent, gen, 'focused', r.live2d)
+          }
+        }
+      } catch {}
+    })
+
+    async function performBargeIn(reason = 'user-live-barge-in') {
+      appState.generation += 1
+      appState.bargeInCount += 1
+      appState.ttsQueue.length = 0
+      appState.isSpeaking = false
+      appState.isThinking = false
+      appState.mouthOpenY = 0
+      appState.targetMouthY = 0
+      appState.ttsRms = 0
+      appState.emotion = 'surprised'
+      applyLive2dAction('surprise', 'surprise', 'barge-in')
+
+      if (appState.activeChatAbort) {
+        appState.activeChatAbort.abort(reason)
+        appState.activeChatAbort = null
+      }
+      if (appState.useParentAudioHost) {
+        try {
+          window.parent.postMessage(
+            { type: 'amadeus:host-tts-stop', nextGeneration: appState.generation },
+            window.location.origin,
+          )
+        } catch {}
+      }
+      if (appState.activeSourceNode) {
+        try { appState.activeSourceNode.stop() } catch {}
+        appState.activeSourceNode = null
+      }
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel() } catch {}
+      }
+
+      els.hudGen.textContent = `G#${appState.generation}`
+      els.hudBargeIn.textContent = String(appState.bargeInCount)
+      els.liveCaption.textContent = `已触发打断并排干旧代次（切换至 G#${appState.generation}），口型已归零。`
+      updateBadge()
+
+      try {
+        const res = await fetch(apiUrl('/api/barge-in'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason }),
+        })
+        const json = await res.json()
+        if (json.nextGeneration > appState.generation) appState.generation = json.nextGeneration
+        els.hudGen.textContent = `G#${appState.generation}`
+        renderReceipts(json.receipts)
+      } catch {}
+    }
+
+    els.bargeInBtn.onclick = () => void performBargeIn('manual-barge-in-button')
+    els.composerStopBtn.onclick = () => void performBargeIn('composer-barge-in-button')
+
+    function ensureAudioContext() {
+      if (!appState.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext
+        appState.audioCtx = new Ctx()
+        appState.ttsAnalyser = appState.audioCtx.createAnalyser()
+        appState.ttsAnalyser.fftSize = 256
+        appState.ttsAnalyser.connect(appState.audioCtx.destination)
+      }
+      if (appState.audioCtx.state === 'suspended') {
+        void appState.audioCtx.resume()
+      }
+      return appState.audioCtx
+    }
+
+    function enqueueSentenceSpeech(sentence, generation, emotion, live2d) {
+      if (generation < appState.generation) {
+        appState.droppedLateChunks += 1
+        els.hudDropped.textContent = String(appState.droppedLateChunks)
+        return
+      }
+      if (appState.useParentAudioHost) {
+        const { ttsConfig } = getConfigs()
+        try {
+          window.parent.postMessage(
+            {
+              type: 'amadeus:host-tts-enqueue',
+              text: sentence,
+              generation,
+              emotion,
+              ttsConfig,
+            },
+            window.location.origin,
+          )
+          return
+        } catch {}
+      }
+      appState.ttsQueue.push({ sentence, generation, emotion, live2d })
+      if (!appState.ttsWorkerRunning) void drainTtsQueue()
+    }
+
+    async function speakWithBrowserTts(text, generation) {
+      if (!window.speechSynthesis) return
+      return new Promise((resolve) => {
+        if (generation < appState.generation) {
+          appState.droppedLateChunks += 1
+          els.hudDropped.textContent = String(appState.droppedLateChunks)
+          resolve()
+          return
+        }
+        const utter = new SpeechSynthesisUtterance(text)
+        utter.lang = 'zh-CN'
+        utter.rate = 1.08
+        const voices = window.speechSynthesis.getVoices()
+        const preferred =
+          voices.find((v) => /Xiaoxiao|Xiaoyi|Natural|Online/i.test(v.name) && /zh/i.test(v.lang)) ||
+          voices.find((v) => /zh/i.test(v.lang))
+        if (preferred) utter.voice = preferred
+        let timer = null
+        utter.onstart = () => {
+          if (generation < appState.generation) {
+            window.speechSynthesis.cancel()
+            return
+          }
+          appState.isSpeaking = true
+          updateBadge()
+          timer = setInterval(() => {
+            if (!appState.isSpeaking || generation < appState.generation) return
+            appState.targetMouthY = 0.25 + Math.random() * 0.65
+          }, 70)
+        }
+        const done = () => {
+          if (timer) clearInterval(timer)
+          appState.targetMouthY = 0
+          resolve()
+        }
+        utter.onend = done
+        utter.onerror = done
+        window.speechSynthesis.speak(utter)
+      })
+    }
+
+    async function speakWithCloudTts(text, generation, ttsConfig) {
+      const res = await fetch(apiUrl('/api/tts'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, generation, ttsConfig }),
+      })
+      if (res.status === 409 || generation < appState.generation) {
+        appState.droppedLateChunks += 1
+        els.hudDropped.textContent = String(appState.droppedLateChunks)
+        return
+      }
+      if (!res.ok) {
+        await speakWithBrowserTts(text, generation)
+        return
+      }
+      const arrayBuf = await res.arrayBuffer()
+      if (generation < appState.generation) {
+        appState.droppedLateChunks += 1
+        els.hudDropped.textContent = String(appState.droppedLateChunks)
+        return
+      }
+      const ctx = ensureAudioContext()
+      if (ctx.state === 'suspended') {
+        try { await ctx.resume() } catch {}
+      }
+      const decoded = await ctx.decodeAudioData(arrayBuf.slice(0))
+      if (generation < appState.generation) {
+        appState.droppedLateChunks += 1
+        els.hudDropped.textContent = String(appState.droppedLateChunks)
+        return
+      }
+      return new Promise((resolve) => {
+        const source = ctx.createBufferSource()
+        source.buffer = decoded
+        source.connect(appState.ttsAnalyser)
+        appState.activeSourceNode = source
+        appState.isSpeaking = true
+        updateBadge()
+        source.onended = () => {
+          if (appState.activeSourceNode === source) appState.activeSourceNode = null
+          resolve()
+        }
+        source.start(0)
+      })
+    }
+
+    async function drainTtsQueue() {
+      appState.ttsWorkerRunning = true
+      try {
+        while (appState.ttsQueue.length > 0) {
+          const item = appState.ttsQueue.shift()
+          if (item.generation < appState.generation) {
+            appState.droppedLateChunks += 1
+            els.hudDropped.textContent = String(appState.droppedLateChunks)
+            continue
+          }
+          appState.emotion = item.emotion || 'neutral'
+          const { ttsConfig } = getConfigs()
+          const useCloud =
+            ttsConfig.provider !== 'browser-native' &&
+            (ttsConfig.apiKey.length > 0 || (ttsConfig.provider === 'fish-audio' && appState.hasFishAudioLocal))
+          if (useCloud) {
+            await speakWithCloudTts(item.sentence, item.generation, ttsConfig)
+          } else {
+            await speakWithBrowserTts(item.sentence, item.generation)
+          }
+        }
+      } finally {
+        appState.ttsWorkerRunning = false
+        appState.isSpeaking = false
+        appState.targetMouthY = 0
+        appState.mouthOpenY = 0
+        appState.ttsRms = 0
+        updateBadge()
+      }
+    }
+
+    async function sendUtterance(rawText, fromBargeIn = false) {
+      const text = rawText.trim()
+      if (!text) return
+      ensureAudioContext()
+      let alreadyBarged = false
+      if (appState.isSpeaking || appState.isThinking) {
+        await performBargeIn('new-user-utterance')
+        alreadyBarged = true
+      }
+      const cfg = getConfigs()
+      const turnGen = appState.generation
+      appendMessage('user', text, `G#${turnGen}${fromBargeIn ? ' · 打断' : ''}`)
+
+      appState.isThinking = true
+      updateBadge()
+      const abortCtrl = new AbortController()
+      appState.activeChatAbort = abortCtrl
+      const assistantMsg = appendMessage('assistant', '...', `Amadeus · G#${turnGen}`)
+      let accumulated = ''
+
+      try {
+        const res = await fetch(apiUrl('/api/chat/stream'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            bargeIn: fromBargeIn && !alreadyBarged,
+            inputMode: appState.voiceEnabled ? 'voice' : 'text',
+            selectedWorkspaceId: els.workspaceSelect.value || '',
+            llmConfig: cfg.llmConfig,
+            personaName: cfg.personaName,
+            personaStyle: cfg.personaStyle,
+          }),
+          signal: abortCtrl.signal,
+        })
+
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder('utf-8')
+        let buf = ''
+        let currentEvent = 'message'
+
+        while (true) {
+          const { value, done } = await reader.read()
+          if (done) break
+          buf += decoder.decode(value, { stream: true })
+          const lines = buf.split(/\r?\n/)
+          buf = lines.pop() ?? ''
+
+          for (const line of lines) {
+            if (line.startsWith('event:')) {
+              currentEvent = line.slice(6).trim()
+            } else if (line.startsWith('data:')) {
+              const data = JSON.parse(line.slice(5).trim())
+              if (currentEvent === 'meta') {
+                appState.emotion = data.emotion || 'neutral'
+                if (data.deliberation?.route) {
+                  appState.routeTelemetry = {
+                    mode: data.deliberation.route,
+                    reason: data.deliberation.routeReason || '',
+                    deliberationSkipped: Boolean(data.deliberation.deliberationSkipped),
+                    topologySummary: data.deliberation.topologySummary || '',
+                  }
+                  const routeBadge =
+                    data.deliberation.route === 'fast-direct'
+                      ? '快通道直连 · 1x LLM'
+                      : data.deliberation.route === 'checkpoint-negotiate'
+                        ? '1B 检查点处置'
+                        : '混合双轨'
+                  assistantMsg.meta.textContent = `Amadeus · G#${turnGen} · ${routeBadge}`
+                  pushTelemetryTag(data.deliberation.route, 'default')
+                  renderTaskTray()
+                }
+              } else if (currentEvent === 'dsh_task') {
+                upsertDshTask(data)
+              } else if (currentEvent === 'avatar_action') {
+                applyLive2dAction(data.expression, data.motion, data.source || 'llm-context')
+              } else if (currentEvent === 'delta') {
+                accumulated += data.delta || ''
+                assistantMsg.body.textContent = accumulated
+                els.messages.scrollTop = els.messages.scrollHeight
+              } else if (currentEvent === 'sentence') {
+                enqueueSentenceSpeech(data.text, data.generation, data.emotion, data.live2d)
+              } else if (currentEvent === 'done') {
+                appState.isThinking = false
+                if (!accumulated && data.text) assistantMsg.body.textContent = data.text
+                const l2dLabel = data.live2d ? ` · ${data.live2d.expression}/${data.live2d.motion}` : ''
+                if (data.modelRouteUsed) {
+                  assistantMsg.meta.textContent = `Amadeus · G#${turnGen} · ${data.modelRouteUsed}${l2dLabel}`
+                  els.hudModel.textContent = data.modelRouteUsed
+                }
+                updateBadge()
+              } else if (currentEvent === 'aborted') {
+                appState.isThinking = false
+                assistantMsg.body.textContent = (accumulated || '（已取消）') + ' [已打断]'
+                updateBadge()
+              } else if (currentEvent === 'error') {
+                appState.isThinking = false
+                assistantMsg.body.textContent = `请求错误：${data.message}`
+                updateBadge()
+              }
+            }
+          }
+        }
+      } catch (err) {
+        if (!abortCtrl.signal.aborted) {
+          assistantMsg.body.textContent = `请求失败：${err.message}`
+        } else {
+          assistantMsg.body.textContent = (accumulated || '（已中断）') + ' [已打断]'
+        }
+      } finally {
+        if (appState.activeChatAbort === abortCtrl) appState.activeChatAbort = null
+        appState.isThinking = false
+        updateBadge()
+      }
+    }
+
+    els.chatForm.onsubmit = (e) => {
+      e.preventDefault()
+      const val = els.chatInput.value
+      els.chatInput.value = ''
+      void sendUtterance(val, appState.isSpeaking || appState.isThinking)
+    }
+
+    /* Downsample Float32 PCM from native AudioContext rate (48kHz/44.1kHz) to 16kHz mono for fast Whisper ASR */
+    function downsampleTo16k(float32, inputRate) {
+      if (inputRate === TARGET_ASR_RATE) return new Float32Array(float32)
+      const ratio = inputRate / TARGET_ASR_RATE
+      const outLen = Math.max(1, Math.floor(float32.length / ratio))
+      const out = new Float32Array(outLen)
+      for (let i = 0; i < outLen; i += 1) {
+        const start = Math.floor(i * ratio)
+        const end = Math.min(float32.length, Math.floor((i + 1) * ratio))
+        let acc = 0
+        let count = 0
+        for (let j = start; j < end; j += 1) {
+          acc += float32[j]
+          count += 1
+        }
+        out[i] = count > 0 ? acc / count : 0
+      }
+      return out
+    }
+
+    function encodeWav16k(chunks, totalSamples) {
+      const byteLength = 44 + totalSamples * 2
+      const buffer = new ArrayBuffer(byteLength)
+      const view = new DataView(buffer)
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i += 1) view.setUint8(offset + i, str.charCodeAt(i))
+      }
+      writeStr(0, 'RIFF')
+      view.setUint32(4, 36 + totalSamples * 2, true)
+      writeStr(8, 'WAVE')
+      writeStr(12, 'fmt ')
+      view.setUint32(16, 16, true)
+      view.setUint16(20, 1, true)
+      view.setUint16(22, 1, true)
+      view.setUint32(24, TARGET_ASR_RATE, true)
+      view.setUint32(28, TARGET_ASR_RATE * 2, true)
+      view.setUint16(32, 2, true)
+      view.setUint16(34, 16, true)
+      writeStr(36, 'data')
+      view.setUint32(40, totalSamples * 2, true)
+
+      let offset = 44
+      for (const chunk of chunks) {
+        for (let i = 0; i < chunk.length; i += 1) {
+          const clamped = Math.max(-1, Math.min(1, chunk[i]))
+          view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true)
+          offset += 2
+        }
+      }
+      return new Uint8Array(buffer)
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = ''
+      const step = 0x8000
+      for (let i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step))
+      }
+      return btoa(binary)
+    }
+
+    async function flushCapturedUtterance(chunks, totalSamples, triggeredBargeIn) {
+      if (totalSamples < Math.round(TARGET_ASR_RATE * 0.25)) return
+      const { asrConfig } = getConfigs()
+      if (asrConfig.provider === 'browser-native') return
+      if (asrConfig.provider === 'openai-compat' && !asrConfig.apiKey) {
+        els.liveCaption.textContent = 'OpenAI 兼容 ASR 未填写 Key；请在设置中切回「本机离线 GPU Whisper」。'
+        return
+      }
+
+      appState.isTranscribing = true
+      updateBadge()
+      els.liveCaption.textContent = '正在用本机离线 Whisper 识别语音...'
+      try {
+        const wavBytes = encodeWav16k(chunks, totalSamples)
+        const res = await fetch(apiUrl('/api/asr'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            audioBase64: bytesToBase64(wavBytes),
+            mimeType: 'audio/wav',
+            asrConfig,
+          }),
+        })
+        const json = await res.json()
+        if (json.ok && typeof json.text === 'string' && json.text.trim().length > 0) {
+          const cleanText = json.text.trim()
+          const latNote = typeof json.latencyMs === 'number' ? ` (${json.latencyMs}ms)` : ''
+          els.liveCaption.textContent = `已识别${latNote}：${cleanText}`
+          void sendUtterance(cleanText, triggeredBargeIn || appState.isSpeaking)
+        } else if (!json.ok) {
+          els.liveCaption.textContent = `语音识别失败：${json.message || json.error || '未知错误'}`
+        } else {
+          els.liveCaption.textContent = '未检测到清晰语音内容，请继续说话。'
+        }
+      } catch (err) {
+        els.liveCaption.textContent = `语音识别请求异常：${err.message}`
+      } finally {
+        appState.isTranscribing = false
+        updateBadge()
+      }
+    }
+
+    async function startVoiceDuplex() {
+      if (appState.useParentAudioHost) {
+        const { asrConfig } = getConfigs()
+        els.liveCaption.textContent = '正在通过 DSH 桌面端主框架开启全双工麦克风...'
+        try {
+          window.parent.postMessage(
+            {
+              type: 'amadeus:host-voice-start',
+              vadThreshold: appState.vadThreshold,
+              asrConfig,
+            },
+            window.location.origin,
+          )
+          return
+        } catch {}
+      }
+      try {
+        const audioCtx = ensureAudioContext()
+        if (audioCtx.state === 'suspended') await audioCtx.resume()
+
+        const { asrConfig } = getConfigs()
+        if (asrConfig.provider === 'local-faster-whisper') {
+          els.liveCaption.textContent = '正在开启麦克风并预热本机离线 GPU Whisper 模型...'
+          void fetch(apiUrl('/api/asr/warmup'), { method: 'POST' })
+            .then((r) => r.json())
+            .then((w) => {
+              if (w.ok && w.info) {
+                els.hudAsr.textContent = `Whisper-${w.info.model} (${String(w.info.device).toUpperCase()})`
+                els.hudAsrPill.classList.add('live')
+                if (appState.voiceEnabled && !appState.isSpeaking && !appState.isCapturingSpeech) {
+                  els.liveCaption.textContent = `全双工就绪（本机 ${String(w.info.device).toUpperCase()} Whisper 已预热），请直接开口说话。`
+                }
+              }
+            })
+            .catch(() => {})
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1,
+          },
+        })
+        appState.micStream = stream
+        const micSource = audioCtx.createMediaStreamSource(stream)
+        const analyser = audioCtx.createAnalyser()
+        analyser.fftSize = 512
+        micSource.connect(analyser)
+
+        const processor = audioCtx.createScriptProcessor(2048, 1, 1)
+        const silentSink = audioCtx.createGain()
+        silentSink.gain.value = 0
+        micSource.connect(processor)
+        processor.connect(silentSink)
+        silentSink.connect(audioCtx.destination)
+
+        appState.micSourceNode = micSource
+        appState.micAnalyser = analyser
+        appState.micProcessorNode = processor
+        appState.micSilentSink = silentSink
+        appState.preRollChunks = []
+        appState.preRollSampleCount = 0
+        appState.speechChunks = []
+        appState.speechSampleCount = 0
+        appState.isCapturingSpeech = false
+        appState.voiceEnabled = true
+
+        processor.onaudioprocess = (ev) => {
+          if (!appState.voiceEnabled) return
+          const input = ev.inputBuffer.getChannelData(0)
+          let sumSq = 0
+          for (let i = 0; i < input.length; i += 1) sumSq += input[i] * input[i]
+          const rms = Math.sqrt(sumSq / input.length)
+          appState.micRms = rms
+
+          const chunk16k = downsampleTo16k(input, audioCtx.sampleRate)
+          const now = performance.now()
+          const dynamicThreshold = appState.isSpeaking
+            ? Math.max(appState.vadThreshold * 1.45, 0.065)
+            : appState.vadThreshold
+
+          if (rms > dynamicThreshold) {
+            if (appState.speechHotSinceMs === 0) appState.speechHotSinceMs = now
+            appState.silenceSinceMs = 0
+
+            /* Instant full-duplex barge-in when user speaks over Amadeus */
+            if ((appState.isSpeaking || appState.isThinking) && now - appState.speechHotSinceMs > 130) {
+              appState.speechHotSinceMs = 0
+              appState.captureTriggeredBargeIn = true
+              void performBargeIn('mic-vad-barge-in')
+            }
+
+            if (!appState.isCapturingSpeech && now - appState.speechHotSinceMs > 70) {
+              appState.isCapturingSpeech = true
+              appState.speechChunks = [...appState.preRollChunks]
+              appState.speechSampleCount = appState.preRollSampleCount
+              updateBadge()
+            }
+          } else {
+            appState.speechHotSinceMs = 0
+          }
+
+          if (appState.isCapturingSpeech) {
+            appState.speechChunks.push(chunk16k)
+            appState.speechSampleCount += chunk16k.length
+            if (rms <= dynamicThreshold) {
+              if (appState.silenceSinceMs === 0) appState.silenceSinceMs = now
+              if (now - appState.silenceSinceMs > 650 || appState.speechSampleCount >= MAX_UTTERANCE_SAMPLES) {
+                const captured = appState.speechChunks
+                const total = appState.speechSampleCount
+                const wasBarge = appState.captureTriggeredBargeIn
+                appState.isCapturingSpeech = false
+                appState.speechChunks = []
+                appState.speechSampleCount = 0
+                appState.silenceSinceMs = 0
+                appState.captureTriggeredBargeIn = false
+                updateBadge()
+                void flushCapturedUtterance(captured, total, wasBarge)
+              }
+            }
+          } else {
+            appState.preRollChunks.push(chunk16k)
+            appState.preRollSampleCount += chunk16k.length
+            while (appState.preRollSampleCount > PREROLL_MAX_SAMPLES && appState.preRollChunks.length > 1) {
+              const dropped = appState.preRollChunks.shift()
+              appState.preRollSampleCount -= dropped.length
+            }
+          }
+        }
+
+        els.liveCaption.textContent =
+          asrConfig.provider === 'local-faster-whisper'
+            ? '全双工麦克风已开启（硬件 AEC + 本机离线 Whisper），请直接开口说话。'
+            : '全双工麦克风已开启（硬件 AEC），请直接开口说话。'
+        updateBadge()
+
+        if (asrConfig.provider === 'browser-native') {
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition
+          if (!SpeechRec) {
+            els.liveCaption.textContent = '当前环境不支持浏览器原生听写，请在设置中改用「本机离线 GPU Whisper」。'
+          } else {
+            const rec = new SpeechRec()
+            rec.lang = 'zh-CN'
+            rec.continuous = true
+            rec.interimResults = true
+            rec.onresult = (ev) => {
+              let interim = ''
+              let finalText = ''
+              for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+                const seg = ev.results[i][0].transcript
+                if (ev.results[i].isFinal) finalText += seg
+                else interim += seg
+              }
+              if (interim.trim().length > 0) {
+                els.liveCaption.textContent = `听写中：${interim}`
+                if (appState.isSpeaking && interim.trim().length >= 2) {
+                  void performBargeIn('asr-interim-barge-in')
+                }
+              }
+              if (finalText.trim().length > 0) {
+                els.liveCaption.textContent = `已识别：${finalText}`
+                void sendUtterance(finalText, appState.isSpeaking)
+              }
+            }
+            rec.onend = () => {
+              if (appState.voiceEnabled && getConfigs().asrConfig.provider === 'browser-native') {
+                try { rec.start() } catch {}
+              }
+            }
+            rec.onerror = (ev) => {
+              els.liveCaption.textContent =
+                `浏览器原生听写报错（${ev.error}，Electron/无 Google 服务时常见），请在设置切回「本机离线 GPU Whisper」。`
+            }
+            rec.start()
+            appState.recognition = rec
+          }
+        }
+      } catch (err) {
+        els.liveCaption.textContent = `无法打开麦克风：${err.message}`
+        updateBadge()
+      }
+    }
+
+    function stopVoiceDuplex() {
+      if (appState.useParentAudioHost) {
+        try {
+          window.parent.postMessage({ type: 'amadeus:host-voice-stop' }, window.location.origin)
+        } catch {}
+      }
+      appState.voiceEnabled = false
+      appState.isCapturingSpeech = false
+      appState.speechChunks = []
+      appState.speechSampleCount = 0
+      appState.preRollChunks = []
+      appState.preRollSampleCount = 0
+      if (appState.recognition) {
+        try { appState.recognition.stop() } catch {}
+        appState.recognition = null
+      }
+      if (appState.micProcessorNode) {
+        try { appState.micProcessorNode.disconnect() } catch {}
+        appState.micProcessorNode.onaudioprocess = null
+        appState.micProcessorNode = null
+      }
+      if (appState.micSilentSink) {
+        try { appState.micSilentSink.disconnect() } catch {}
+        appState.micSilentSink = null
+      }
+      if (appState.micSourceNode) {
+        try { appState.micSourceNode.disconnect() } catch {}
+        appState.micSourceNode = null
+      }
+      if (appState.micStream) {
+        for (const t of appState.micStream.getTracks()) t.stop()
+        appState.micStream = null
+      }
+      appState.micAnalyser = null
+      appState.micRms = 0
+      els.micMeter.style.width = '0%'
+      els.micMeter.classList.remove('hot')
+      els.rmsLabel.textContent = '0%'
+      els.liveCaption.textContent = '全双工语音已关闭，随时可再次点击麦克风开启。'
+      updateBadge()
+    }
+
+    const toggleVoice = () => {
+      if (appState.voiceEnabled) stopVoiceDuplex()
+      else void startVoiceDuplex()
+    }
+    els.voiceToggleBtn.onclick = toggleVoice
+    els.composerMicBtn.onclick = toggleVoice
+
+    const submitVisionDataUrl = async (imageDataUrl, width, height, sourceLabel = '画面') => {
+      try {
+        els.liveCaption.textContent = `正在调用 DeepSeek-V4.1-Flash 识别${sourceLabel}...`
+        const { llmConfig } = getConfigs()
+        const res = await fetch(apiUrl('/api/vision/frame'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ width, height, imageDataUrl, llmConfig }),
+        })
+        const json = await res.json()
+        appendMessage(
+          'system',
+          `视觉推理（${json.visionModelUsed || 'vision'}, provenance=inference, confidence=${json.confidence ?? 0.7}，原始画面未入 Workspace）：${json.summary}`,
+        )
+        els.liveCaption.textContent = `${sourceLabel}视觉推理已完成，原始画面仅停留在视觉私有边。`
+      } catch (err) {
+        els.liveCaption.textContent = `视觉推理失败：${err.message}`
+      }
+    }
+
+    const handleVisionImageFile = (file, sourceLabel = '图片') => {
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = () => {
+        const img = new Image()
+        img.onload = () => {
+          const maxDim = 640
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1))
+          const w = Math.max(32, Math.round((img.width || 320) * scale))
+          const h = Math.max(32, Math.round((img.height || 240) * scale))
+          const c = document.createElement('canvas')
+          c.width = w
+          c.height = h
+          c.getContext('2d').drawImage(img, 0, 0, w, h)
+          const dataUrl = c.toDataURL('image/jpeg', 0.72)
+          void submitVisionDataUrl(dataUrl, w, h, sourceLabel)
+        }
+        img.onerror = () => {
+          els.liveCaption.textContent = '无法解析该图片文件，请换一张 PNG/JPG 图片或直接 Ctrl+V 粘贴截图。'
+        }
+        img.src = String(reader.result || '')
+      }
+      reader.readAsDataURL(file)
+    }
+
+    els.visionFileInput.onchange = (e) => {
+      const f = e.target.files && e.target.files[0]
+      e.target.value = ''
+      if (f) handleVisionImageFile(f, '本地图片')
+    }
+
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items
+      if (!items) return
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile()
+          if (file) {
+            e.preventDefault()
+            handleVisionImageFile(file, '剪贴板截图')
+            return
+          }
+        }
+      }
+    })
+
+    const triggerVisionCapture = async () => {
+      /* User-authorized local native single-frame camera capture component:
+         opens webcam via local OpenCV helper, grabs ONE frame, immediately releases camera, routes pixels strictly through edge.vision.raw-frames. */
+      if (appState.nativeCameraReady || (appState.useParentAudioHost && /Electron/i.test(navigator.userAgent || ''))) {
+        try {
+          els.liveCaption.textContent = '正在通过本机单帧相机组件采图并调用 DeepSeek-V4.1-Flash 识图（拍完即释放相机）...'
+          const { llmConfig } = getConfigs()
+          const res = await fetch(apiUrl('/api/vision/capture-native'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ llmConfig }),
+          })
+          const json = await res.json()
+          if (res.ok && json.ok) {
+            if (json.selfPipeline) appState.selfPipeline = json.selfPipeline
+            appendMessage(
+              'system',
+              `单帧原生相机视觉推理（${json.visionModelUsed || 'vision'}, ${json.width}x${json.height} ${json.backend || ''}, provenance=inference, confidence=${json.confidence ?? 0.8}，相机已释放、原图未入 Workspace）：${json.summary}`,
+            )
+            els.liveCaption.textContent = '单帧原生相机采图与视觉推理已完成（相机已立即释放；也支持直接 Ctrl+V 粘贴截图）。'
+            return
+          }
+          els.liveCaption.textContent = `本机相机采集未就绪（${json.error || 'unknown'}），已切换为选择图片 / Ctrl+V 粘贴截图识图。`
+          els.visionFileInput.click()
+          return
+        } catch (err) {
+          els.liveCaption.textContent = `单帧相机请求异常（${err.message}），已切换为选择图片 / Ctrl+V 粘贴截图识图。`
+          els.visionFileInput.click()
+          return
+        }
+      }
+      let camStream = null
+      try {
+        els.liveCaption.textContent = '正在单帧采样并调用 DeepSeek-V4.1-Flash 识图...'
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } })
+        const video = document.createElement('video')
+        video.srcObject = camStream
+        video.muted = true
+        await video.play()
+        await new Promise((r) => setTimeout(r, 250))
+        const c = document.createElement('canvas')
+        c.width = 320
+        c.height = 240
+        c.getContext('2d').drawImage(video, 0, 0, 320, 240)
+        const imageDataUrl = c.toDataURL('image/jpeg', 0.6)
+        for (const t of camStream.getTracks()) t.stop()
+        camStream = null
+        await submitVisionDataUrl(imageDataUrl, 320, 240, '摄像头画面')
+      } catch (err) {
+        if (camStream) for (const t of camStream.getTracks()) t.stop()
+        els.liveCaption.textContent = `摄像头权限未开放（${err.message}），已切换为选择图片 / Ctrl+V 粘贴截图识图。`
+        els.visionFileInput.click()
+      }
+    }
+    els.visionBtn.onclick = triggerVisionCapture
+    els.composerVisionBtn.onclick = triggerVisionCapture
+
+    const fbCtx = els.fallbackCanvas.getContext('2d')
+    const ttsData = new Uint8Array(128)
+
+    function computeByteRms(arr) {
+      let sum = 0
+      for (let i = 0; i < arr.length; i += 1) {
+        const v = (arr[i] - 128) / 128
+        sum += v * v
+      }
+      return Math.sqrt(sum / arr.length)
+    }
+
+    function tick() {
+      if (appState.voiceEnabled) {
+        const pct = Math.min(100, Math.round(appState.micRms * 480))
+        els.micMeter.style.width = `${pct}%`
+        els.micMeter.classList.toggle('hot', appState.micRms > appState.vadThreshold)
+        els.rmsLabel.textContent = `${pct}%`
+      }
+
+      if (appState.activeSourceNode && appState.ttsAnalyser) {
+        appState.ttsAnalyser.getByteTimeDomainData(ttsData)
+        const rms = computeByteRms(ttsData)
+        appState.ttsRms = rms
+        appState.targetMouthY = Math.min(1, rms * 5.2)
+      }
+
+      if (!appState.isSpeaking) {
+        appState.mouthOpenY = 0
+      } else {
+        appState.mouthOpenY += (appState.targetMouthY - appState.mouthOpenY) * 0.45
+      }
+
+      if (!appState.live2dReady && els.fallbackCanvas.style.display !== 'none') {
+        fbCtx.clearRect(0, 0, 380, 380)
+        fbCtx.beginPath()
+        fbCtx.arc(190, 190, 72 + appState.mouthOpenY * 14, 0, Math.PI * 2)
+        fbCtx.strokeStyle = '#4d6bfe'
+        fbCtx.lineWidth = 2.5
+        fbCtx.stroke()
+      }
+
+      requestAnimationFrame(tick)
+    }
+
+    requestAnimationFrame(tick)
+    updateBadge()
+    fetch(apiUrl('/api/state')).then((r) => r.json()).then((s) => {
+      applyServerState(s)
+      void loadDshModels()
+    }).catch(() => {})
+  </script>
+</body>
+</html>

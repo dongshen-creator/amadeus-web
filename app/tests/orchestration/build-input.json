@@ -1,0 +1,1519 @@
+{
+  "schemaVersion": 1,
+  "kind": "compile-fixture",
+  "note": "Static JSON read by the Group 5 Node artifact checker through node:fs and JSON.parse. No TS JSON import.",
+  "compile-valid": {
+    "input": {
+      "kind": "pipeline",
+      "id": "pipe-a",
+      "version": "v1",
+      "revision": 1,
+      "createdBy": "user",
+      "expiresAt": 1000,
+      "nodes": [
+        {
+          "nodeId": "n1",
+          "kind": "atomic",
+          "capabilityId": "native-a",
+          "capabilityVersion": "v1",
+          "inputs": [],
+          "outputs": [],
+          "activation": "finite",
+          "sourceBinding": null,
+          "budget": {
+            "maxSteps": 1,
+            "maxWallMs": 1,
+            "maxTokens": 0
+          },
+          "retry": null,
+          "revision": 1
+        }
+      ],
+      "edges": [],
+      "portsIn": [],
+      "portsOut": [],
+      "exports": [],
+      "workspaceRelations": [],
+      "sessionRelations": [],
+      "budget": {
+        "maxSteps": 1,
+        "maxWallMs": 1,
+        "maxTokens": 0
+      }
+    },
+    "context": {
+      "nowMs": 100,
+      "expectedGrantRevision": 1,
+      "grants": {
+        "principalId": "user-a",
+        "revision": 1,
+        "expiresAt": 1000,
+        "capabilityRefs": [
+          {
+            "id": "native-a",
+            "version": "v1"
+          }
+        ],
+        "sourceIds": [],
+        "pipelineIds": [
+          "pipe-a"
+        ],
+        "networkIds": [
+          "net-a"
+        ],
+        "outputScopes": []
+      },
+      "baseline": {
+        "kind": "pipeline",
+        "id": "pipe-a",
+        "version": null,
+        "revision": 0
+      },
+      "catalog": {
+        "components": [
+          {
+            "componentId": "component-a",
+            "version": "v1",
+            "capabilityId": "native-a",
+            "classifications": [],
+            "inputs": [],
+            "outputs": [],
+            "activations": [
+              "finite"
+            ],
+            "control": {
+              "context": true,
+              "receipt": true,
+              "cancel": false,
+              "quiescent": false
+            },
+            "budget": {
+              "maxSteps": 128,
+              "maxWallMs": 60000,
+              "maxTokens": 65536
+            },
+            "expiresAt": 1000,
+            "category": "processing",
+            "execution": "native"
+          }
+        ],
+        "pipelines": [],
+        "sources": []
+      },
+      "classificationIds": [],
+      "limits": {
+        "maxAtomicNodes": 8,
+        "maxCompositeDepth": 2,
+        "maxFanOut": 8,
+        "maxInputQueue": 32,
+        "maxForegroundPending": 8,
+        "maxConcurrent": 4,
+        "maxCandidates": 64,
+        "maxFocusItems": 4,
+        "maxFocusBytes": 4096,
+        "maxFrameBytes": 16384,
+        "maxPeripheralItems": 8,
+        "maxEnvelopeBytes": 16384,
+        "maxControlPending": 8,
+        "maxLineageDepth": 8,
+        "maxRunsPerLineage": 32,
+        "maxActiveRuns": 32,
+        "maxActiveLineages": 32,
+        "maxNetworkInstances": 16,
+        "maxNetworkBindings": 64,
+        "maxDedupKeysPerBinding": 1024,
+        "maxExternalJobs": 4
+      },
+      "budgetCaps": {
+        "run": {
+          "maxSteps": 128,
+          "maxWallMs": 60000,
+          "maxTokens": 65536
+        },
+        "lineage": {
+          "maxSteps": 4096,
+          "maxWallMs": 604800000,
+          "maxTokens": 1048576,
+          "maxDepth": 8,
+          "maxRuns": 32,
+          "maxExternalJobs": 4
+        },
+        "network": {
+          "maxSteps": 4096,
+          "maxWallMs": 604800000,
+          "maxTokens": 1048576,
+          "maxActiveRuns": 32,
+          "maxActiveLineages": 32,
+          "maxExternalJobs": 4
+        }
+      }
+    }
+  },
+  "compile-budget-reject": {
+    "input": {
+      "kind": "pipeline",
+      "id": "pipe-a",
+      "version": "v1",
+      "revision": 1,
+      "createdBy": "user",
+      "expiresAt": 1000,
+      "nodes": [
+        {
+          "nodeId": "n1",
+          "kind": "atomic",
+          "capabilityId": "native-a",
+          "capabilityVersion": "v1",
+          "inputs": [],
+          "outputs": [],
+          "activation": "finite",
+          "sourceBinding": null,
+          "budget": {
+            "maxSteps": 2,
+            "maxWallMs": 10,
+            "maxTokens": 1
+          },
+          "retry": null,
+          "revision": 1
+        }
+      ],
+      "edges": [],
+      "portsIn": [],
+      "portsOut": [],
+      "exports": [],
+      "workspaceRelations": [],
+      "sessionRelations": [],
+      "budget": {
+        "maxSteps": 1,
+        "maxWallMs": 20,
+        "maxTokens": 2
+      }
+    },
+    "context": {
+      "nowMs": 100,
+      "expectedGrantRevision": 1,
+      "grants": {
+        "principalId": "user-a",
+        "revision": 1,
+        "expiresAt": 1000,
+        "capabilityRefs": [
+          {
+            "id": "native-a",
+            "version": "v1"
+          }
+        ],
+        "sourceIds": [],
+        "pipelineIds": [
+          "pipe-a"
+        ],
+        "networkIds": [
+          "net-a"
+        ],
+        "outputScopes": []
+      },
+      "baseline": {
+        "kind": "pipeline",
+        "id": "pipe-a",
+        "version": null,
+        "revision": 0
+      },
+      "catalog": {
+        "components": [
+          {
+            "componentId": "component-a",
+            "version": "v1",
+            "capabilityId": "native-a",
+            "classifications": [],
+            "inputs": [],
+            "outputs": [],
+            "activations": [
+              "finite"
+            ],
+            "control": {
+              "context": true,
+              "receipt": true,
+              "cancel": false,
+              "quiescent": false
+            },
+            "budget": {
+              "maxSteps": 128,
+              "maxWallMs": 60000,
+              "maxTokens": 65536
+            },
+            "expiresAt": 1000,
+            "category": "processing",
+            "execution": "native"
+          }
+        ],
+        "pipelines": [],
+        "sources": []
+      },
+      "classificationIds": [],
+      "limits": {
+        "maxAtomicNodes": 8,
+        "maxCompositeDepth": 2,
+        "maxFanOut": 8,
+        "maxInputQueue": 32,
+        "maxForegroundPending": 8,
+        "maxConcurrent": 4,
+        "maxCandidates": 64,
+        "maxFocusItems": 4,
+        "maxFocusBytes": 4096,
+        "maxFrameBytes": 16384,
+        "maxPeripheralItems": 8,
+        "maxEnvelopeBytes": 16384,
+        "maxControlPending": 8,
+        "maxLineageDepth": 8,
+        "maxRunsPerLineage": 32,
+        "maxActiveRuns": 32,
+        "maxActiveLineages": 32,
+        "maxNetworkInstances": 16,
+        "maxNetworkBindings": 64,
+        "maxDedupKeysPerBinding": 1024,
+        "maxExternalJobs": 4
+      },
+      "budgetCaps": {
+        "run": {
+          "maxSteps": 128,
+          "maxWallMs": 60000,
+          "maxTokens": 65536
+        },
+        "lineage": {
+          "maxSteps": 4096,
+          "maxWallMs": 604800000,
+          "maxTokens": 1048576,
+          "maxDepth": 8,
+          "maxRuns": 32,
+          "maxExternalJobs": 4
+        },
+        "network": {
+          "maxSteps": 4096,
+          "maxWallMs": 604800000,
+          "maxTokens": 1048576,
+          "maxActiveRuns": 32,
+          "maxActiveLineages": 32,
+          "maxExternalJobs": 4
+        }
+      }
+    }
+  },
+  "classification-reject": {
+    "input": {
+      "kind": "pipeline",
+      "id": "pipe-a",
+      "version": "v1",
+      "revision": 1,
+      "createdBy": "user",
+      "expiresAt": 1000,
+      "nodes": [
+        {
+          "nodeId": "n1",
+          "kind": "atomic",
+          "capabilityId": "native-a",
+          "capabilityVersion": "v1",
+          "inputs": [
+            {
+              "name": "in",
+              "eventType": "evt",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "enum": [
+                      "ready",
+                      "done"
+                    ]
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "maxPayloadBytes": 128,
+              "classification": "fixture-a",
+              "direction": "in",
+              "required": false,
+              "purpose": "consume"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "out",
+              "eventType": "evt",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "enum": [
+                      "ready",
+                      "done"
+                    ]
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "maxPayloadBytes": 128,
+              "classification": "fixture-a",
+              "direction": "out"
+            }
+          ],
+          "activation": "finite",
+          "sourceBinding": null,
+          "budget": {
+            "maxSteps": 1,
+            "maxWallMs": 10,
+            "maxTokens": 1
+          },
+          "retry": null,
+          "revision": 1
+        },
+        {
+          "nodeId": "n2",
+          "kind": "atomic",
+          "capabilityId": "native-b",
+          "capabilityVersion": "v1",
+          "inputs": [
+            {
+              "name": "in",
+              "eventType": "evt",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "enum": [
+                      "ready",
+                      "done"
+                    ]
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "maxPayloadBytes": 128,
+              "classification": "fixture-b",
+              "direction": "in",
+              "required": true,
+              "purpose": "consume"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "out",
+              "eventType": "evt",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "enum": [
+                      "ready",
+                      "done"
+                    ]
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "maxPayloadBytes": 128,
+              "classification": "fixture-a",
+              "direction": "out"
+            }
+          ],
+          "activation": "finite",
+          "sourceBinding": null,
+          "budget": {
+            "maxSteps": 1,
+            "maxWallMs": 10,
+            "maxTokens": 1
+          },
+          "retry": null,
+          "revision": 1
+        }
+      ],
+      "edges": [
+        {
+          "relation": "data",
+          "from": {
+            "nodeId": "n1",
+            "port": "out"
+          },
+          "to": {
+            "nodeId": "n2",
+            "port": "in"
+          },
+          "window": 1
+        }
+      ],
+      "portsIn": [],
+      "portsOut": [],
+      "exports": [],
+      "workspaceRelations": [],
+      "sessionRelations": [],
+      "budget": {
+        "maxSteps": 2,
+        "maxWallMs": 20,
+        "maxTokens": 2
+      }
+    },
+    "context": {
+      "nowMs": 100,
+      "expectedGrantRevision": 1,
+      "grants": {
+        "principalId": "user-a",
+        "revision": 1,
+        "expiresAt": 1000,
+        "capabilityRefs": [
+          {
+            "id": "native-a",
+            "version": "v1"
+          },
+          {
+            "id": "native-b",
+            "version": "v1"
+          }
+        ],
+        "sourceIds": [],
+        "pipelineIds": [
+          "pipe-a"
+        ],
+        "networkIds": [],
+        "outputScopes": []
+      },
+      "baseline": {
+        "kind": "pipeline",
+        "id": "pipe-a",
+        "version": null,
+        "revision": 0
+      },
+      "catalog": {
+        "components": [
+          {
+            "componentId": "component-a",
+            "version": "v1",
+            "capabilityId": "native-a",
+            "classifications": [
+              "fixture-a"
+            ],
+            "inputs": [
+              {
+                "name": "in",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "in",
+                "required": false,
+                "purpose": "consume"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "out",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "out"
+              }
+            ],
+            "activations": [
+              "finite"
+            ],
+            "control": {
+              "context": true,
+              "receipt": true,
+              "cancel": false,
+              "quiescent": false
+            },
+            "budget": {
+              "maxSteps": 128,
+              "maxWallMs": 60000,
+              "maxTokens": 65536
+            },
+            "expiresAt": 1000,
+            "category": "processing",
+            "execution": "native"
+          },
+          {
+            "componentId": "component-b",
+            "version": "v1",
+            "capabilityId": "native-b",
+            "classifications": [
+              "fixture-b",
+              "fixture-a"
+            ],
+            "inputs": [
+              {
+                "name": "in",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-b",
+                "direction": "in",
+                "required": true,
+                "purpose": "consume"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "out",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "out"
+              }
+            ],
+            "activations": [
+              "finite"
+            ],
+            "control": {
+              "context": true,
+              "receipt": true,
+              "cancel": false,
+              "quiescent": false
+            },
+            "budget": {
+              "maxSteps": 128,
+              "maxWallMs": 60000,
+              "maxTokens": 65536
+            },
+            "expiresAt": 1000,
+            "category": "processing",
+            "execution": "native"
+          }
+        ],
+        "pipelines": [],
+        "sources": []
+      },
+      "classificationIds": [
+        "fixture-a",
+        "fixture-b"
+      ],
+      "limits": {
+        "maxAtomicNodes": 8,
+        "maxCompositeDepth": 2,
+        "maxFanOut": 8,
+        "maxInputQueue": 32,
+        "maxForegroundPending": 8,
+        "maxConcurrent": 4,
+        "maxCandidates": 64,
+        "maxFocusItems": 4,
+        "maxFocusBytes": 4096,
+        "maxFrameBytes": 16384,
+        "maxPeripheralItems": 8,
+        "maxEnvelopeBytes": 16384,
+        "maxControlPending": 8,
+        "maxLineageDepth": 8,
+        "maxRunsPerLineage": 32,
+        "maxActiveRuns": 32,
+        "maxActiveLineages": 32,
+        "maxNetworkInstances": 16,
+        "maxNetworkBindings": 64,
+        "maxDedupKeysPerBinding": 1024,
+        "maxExternalJobs": 4
+      },
+      "budgetCaps": {
+        "run": {
+          "maxSteps": 128,
+          "maxWallMs": 60000,
+          "maxTokens": 65536
+        },
+        "lineage": {
+          "maxSteps": 4096,
+          "maxWallMs": 604800000,
+          "maxTokens": 1048576,
+          "maxDepth": 8,
+          "maxRuns": 32,
+          "maxExternalJobs": 4
+        },
+        "network": {
+          "maxSteps": 4096,
+          "maxWallMs": 604800000,
+          "maxTokens": 1048576,
+          "maxActiveRuns": 32,
+          "maxActiveLineages": 32,
+          "maxExternalJobs": 4
+        }
+      }
+    }
+  },
+  "window-reject": {
+    "input": {
+      "kind": "network",
+      "id": "net-a",
+      "version": "v1",
+      "revision": 1,
+      "createdBy": "user",
+      "expiresAt": 1000,
+      "instances": [
+        {
+          "instanceId": "A",
+          "pipelineRef": {
+            "id": "pipe-a",
+            "version": "v1"
+          },
+          "enabled": true,
+          "entryPolicy": {
+            "maxPendingRuns": 2,
+            "maxConcurrentRuns": 1
+          }
+        },
+        {
+          "instanceId": "B",
+          "pipelineRef": {
+            "id": "pipe-b",
+            "version": "v1"
+          },
+          "enabled": true,
+          "entryPolicy": {
+            "maxPendingRuns": 2,
+            "maxConcurrentRuns": 1
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "bindingId": "b0",
+          "relation": "channel",
+          "purpose": "consume",
+          "from": {
+            "instanceId": "A",
+            "port": "out"
+          },
+          "to": {
+            "instanceId": "B",
+            "port": "in"
+          },
+          "match": null,
+          "dedupKey": [
+            [
+              "eventId"
+            ]
+          ],
+          "window": 1,
+          "dedupWindowMs": 0,
+          "expiresAt": 1000,
+          "lineageBudget": {
+            "maxSteps": 4,
+            "maxWallMs": 40,
+            "maxTokens": 4,
+            "maxDepth": 8,
+            "maxRuns": 32,
+            "maxExternalJobs": 0
+          }
+        }
+      ],
+      "sourceIngresses": [
+        {
+          "ingressId": "g0",
+          "sourceId": "source-a",
+          "to": {
+            "instanceId": "A",
+            "port": "in"
+          },
+          "match": null,
+          "dedupKey": [
+            [
+              "eventId"
+            ]
+          ],
+          "window": 1,
+          "dedupWindowMs": 1,
+          "expiresAt": 1000,
+          "lineageBudget": {
+            "maxSteps": 4,
+            "maxWallMs": 40,
+            "maxTokens": 4,
+            "maxDepth": 8,
+            "maxRuns": 32,
+            "maxExternalJobs": 0
+          }
+        }
+      ],
+      "workspaceRelations": [],
+      "sessionRelations": [],
+      "budget": {
+        "maxSteps": 6,
+        "maxWallMs": 60,
+        "maxTokens": 6,
+        "maxActiveRuns": 2,
+        "maxActiveLineages": 1,
+        "maxExternalJobs": 0
+      }
+    },
+    "context": {
+      "nowMs": 100,
+      "expectedGrantRevision": 1,
+      "grants": {
+        "principalId": "user-a",
+        "revision": 1,
+        "expiresAt": 1000,
+        "capabilityRefs": [
+          {
+            "id": "native-a",
+            "version": "v1"
+          },
+          {
+            "id": "native-b",
+            "version": "v1"
+          }
+        ],
+        "sourceIds": [
+          "source-a"
+        ],
+        "pipelineIds": [
+          "pipe-a",
+          "pipe-b"
+        ],
+        "networkIds": [
+          "net-a"
+        ],
+        "outputScopes": []
+      },
+      "baseline": {
+        "kind": "network",
+        "id": "net-a",
+        "version": null,
+        "revision": 0
+      },
+      "catalog": {
+        "components": [
+          {
+            "componentId": "component-a",
+            "version": "v1",
+            "capabilityId": "native-a",
+            "classifications": [
+              "fixture-a"
+            ],
+            "inputs": [
+              {
+                "name": "in",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "in",
+                "required": true,
+                "purpose": "consume"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "out",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "out"
+              }
+            ],
+            "activations": [
+              "finite"
+            ],
+            "control": {
+              "context": true,
+              "receipt": true,
+              "cancel": false,
+              "quiescent": false
+            },
+            "budget": {
+              "maxSteps": 20,
+              "maxWallMs": 200,
+              "maxTokens": 20
+            },
+            "expiresAt": 1000,
+            "category": "processing",
+            "execution": "native"
+          },
+          {
+            "componentId": "component-b",
+            "version": "v1",
+            "capabilityId": "native-b",
+            "classifications": [
+              "fixture-a"
+            ],
+            "inputs": [
+              {
+                "name": "in",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "in",
+                "required": true,
+                "purpose": "consume"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "out",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "out"
+              }
+            ],
+            "activations": [
+              "finite"
+            ],
+            "control": {
+              "context": true,
+              "receipt": true,
+              "cancel": false,
+              "quiescent": false
+            },
+            "budget": {
+              "maxSteps": 20,
+              "maxWallMs": 200,
+              "maxTokens": 20
+            },
+            "expiresAt": 1000,
+            "category": "processing",
+            "execution": "native"
+          }
+        ],
+        "pipelines": [
+          {
+            "kind": "pipeline",
+            "id": "pipe-a",
+            "version": "v1",
+            "revision": 1,
+            "createdBy": "user",
+            "expiresAt": 1000,
+            "nodes": [
+              {
+                "nodeId": "n1",
+                "kind": "atomic",
+                "capabilityId": "native-a",
+                "capabilityVersion": "v1",
+                "inputs": [
+                  {
+                    "name": "in",
+                    "eventType": "evt",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "eventId": {
+                          "type": "string",
+                          "maxLength": 16
+                        },
+                        "status": {
+                          "type": "string",
+                          "maxLength": 16,
+                          "enum": [
+                            "ready",
+                            "done"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "eventId",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxPayloadBytes": 128,
+                    "classification": "fixture-a",
+                    "direction": "in",
+                    "required": true,
+                    "purpose": "consume"
+                  }
+                ],
+                "outputs": [
+                  {
+                    "name": "out",
+                    "eventType": "evt",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "eventId": {
+                          "type": "string",
+                          "maxLength": 16
+                        },
+                        "status": {
+                          "type": "string",
+                          "maxLength": 16,
+                          "enum": [
+                            "ready",
+                            "done"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "eventId",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxPayloadBytes": 128,
+                    "classification": "fixture-a",
+                    "direction": "out"
+                  }
+                ],
+                "activation": "finite",
+                "sourceBinding": null,
+                "budget": {
+                  "maxSteps": 1,
+                  "maxWallMs": 10,
+                  "maxTokens": 1
+                },
+                "retry": null,
+                "revision": 1
+              }
+            ],
+            "edges": [],
+            "portsIn": [
+              {
+                "name": "in",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "in",
+                "required": true,
+                "purpose": "consume"
+              }
+            ],
+            "portsOut": [
+              {
+                "name": "out",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "out"
+              }
+            ],
+            "exports": [
+              {
+                "direction": "in",
+                "port": "in",
+                "nodeId": "n1",
+                "nodePort": "in"
+              },
+              {
+                "direction": "out",
+                "port": "out",
+                "nodeId": "n1",
+                "nodePort": "out"
+              }
+            ],
+            "workspaceRelations": [],
+            "sessionRelations": [],
+            "budget": {
+              "maxSteps": 2,
+              "maxWallMs": 20,
+              "maxTokens": 2
+            }
+          },
+          {
+            "kind": "pipeline",
+            "id": "pipe-b",
+            "version": "v1",
+            "revision": 1,
+            "createdBy": "user",
+            "expiresAt": 1000,
+            "nodes": [
+              {
+                "nodeId": "n1",
+                "kind": "atomic",
+                "capabilityId": "native-b",
+                "capabilityVersion": "v1",
+                "inputs": [
+                  {
+                    "name": "in",
+                    "eventType": "evt",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "eventId": {
+                          "type": "string",
+                          "maxLength": 16
+                        },
+                        "status": {
+                          "type": "string",
+                          "maxLength": 16,
+                          "enum": [
+                            "ready",
+                            "done"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "eventId",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxPayloadBytes": 128,
+                    "classification": "fixture-a",
+                    "direction": "in",
+                    "required": true,
+                    "purpose": "consume"
+                  }
+                ],
+                "outputs": [
+                  {
+                    "name": "out",
+                    "eventType": "evt",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "eventId": {
+                          "type": "string",
+                          "maxLength": 16
+                        },
+                        "status": {
+                          "type": "string",
+                          "maxLength": 16,
+                          "enum": [
+                            "ready",
+                            "done"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "eventId",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxPayloadBytes": 128,
+                    "classification": "fixture-a",
+                    "direction": "out"
+                  }
+                ],
+                "activation": "finite",
+                "sourceBinding": null,
+                "budget": {
+                  "maxSteps": 1,
+                  "maxWallMs": 10,
+                  "maxTokens": 1
+                },
+                "retry": null,
+                "revision": 1
+              }
+            ],
+            "edges": [],
+            "portsIn": [
+              {
+                "name": "in",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "in",
+                "required": true,
+                "purpose": "consume"
+              }
+            ],
+            "portsOut": [
+              {
+                "name": "out",
+                "eventType": "evt",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "maxLength": 16
+                    },
+                    "status": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "ready",
+                        "done"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "eventId",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxPayloadBytes": 128,
+                "classification": "fixture-a",
+                "direction": "out"
+              }
+            ],
+            "exports": [
+              {
+                "direction": "in",
+                "port": "in",
+                "nodeId": "n1",
+                "nodePort": "in"
+              },
+              {
+                "direction": "out",
+                "port": "out",
+                "nodeId": "n1",
+                "nodePort": "out"
+              }
+            ],
+            "workspaceRelations": [],
+            "sessionRelations": [],
+            "budget": {
+              "maxSteps": 2,
+              "maxWallMs": 20,
+              "maxTokens": 2
+            }
+          }
+        ],
+        "sources": [
+          {
+            "sourceId": "source-a",
+            "version": "v1",
+            "eventType": "evt",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eventId": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "status": {
+                  "type": "string",
+                  "maxLength": 16,
+                  "enum": [
+                    "ready",
+                    "done"
+                  ]
+                }
+              },
+              "required": [
+                "eventId",
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            "classification": "fixture-a",
+            "maxPayloadBytes": 128,
+            "expiresAt": 1000,
+            "delivery": {
+              "kind": "event"
+            }
+          }
+        ]
+      },
+      "classificationIds": [
+        "fixture-a",
+        "fixture-b"
+      ],
+      "limits": {
+        "maxAtomicNodes": 8,
+        "maxCompositeDepth": 2,
+        "maxFanOut": 8,
+        "maxInputQueue": 32,
+        "maxForegroundPending": 8,
+        "maxConcurrent": 4,
+        "maxCandidates": 64,
+        "maxFocusItems": 4,
+        "maxFocusBytes": 4096,
+        "maxFrameBytes": 16384,
+        "maxPeripheralItems": 8,
+        "maxEnvelopeBytes": 16384,
+        "maxControlPending": 8,
+        "maxLineageDepth": 8,
+        "maxRunsPerLineage": 32,
+        "maxActiveRuns": 32,
+        "maxActiveLineages": 32,
+        "maxNetworkInstances": 16,
+        "maxNetworkBindings": 64,
+        "maxDedupKeysPerBinding": 1024,
+        "maxExternalJobs": 4
+      },
+      "budgetCaps": {
+        "run": {
+          "maxSteps": 20,
+          "maxWallMs": 200,
+          "maxTokens": 20
+        },
+        "lineage": {
+          "maxSteps": 100,
+          "maxWallMs": 1000,
+          "maxTokens": 100,
+          "maxDepth": 8,
+          "maxRuns": 32,
+          "maxExternalJobs": 4
+        },
+        "network": {
+          "maxSteps": 100,
+          "maxWallMs": 1000,
+          "maxTokens": 100,
+          "maxActiveRuns": 32,
+          "maxActiveLineages": 32,
+          "maxExternalJobs": 4
+        }
+      }
+    }
+  }
+}

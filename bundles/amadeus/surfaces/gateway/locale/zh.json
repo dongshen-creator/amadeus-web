@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "为 Amadeus 主面板与透明桌宠提供薄 HTTP/WS/SSE 接入的网关组件。",
+                 "title":  "界面网关"
+             }
+}

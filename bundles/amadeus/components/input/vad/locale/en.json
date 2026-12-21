@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Streaming VAD with pre-roll anti-clipping.",
+                 "title":  "Voice activity detector"
+             }
+}

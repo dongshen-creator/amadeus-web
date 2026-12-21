@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Amadeus live studio",
+    "description": "Real-time full-duplex voice studio, 60fps clean-room avatar lip-sync, manual vision capture, and cloud ASR/TTS/LLM panel.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Thin HTTP/WS/SSE gateway serving Studio UI and Desk-Pet.",
+                 "title":  "Surface gateway"
+             }
+}

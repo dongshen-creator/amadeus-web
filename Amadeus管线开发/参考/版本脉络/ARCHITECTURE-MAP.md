@@ -93,16 +93,16 @@ flowchart TB
 
 | 路径 | 所有者与职责 | 关键约束 |
 |---|---|---|
-| `d:\plugin-amadeus\app\src\orchestration\workspace.ts` | `GlobalWorkspace`、`WorkspaceFrame`、聚光灯竞争与分桶 `ArtifactHandleStore` | EAW-1 弹性注意力视窗（可配软目标/突发/绝对硬顶 + 自动回收回缩，替代旧固定 16KB/4KB）、零原始媒体字节入帧 |
-| `d:\plugin-amadeus\app\src\orchestration\compile.ts` & `reducer.ts` | 八项机械编译守卫与确定性 DAG 状态机 | 纯确定性、不含 LLM、遵守 R-4/R-5 |
-| `d:\plugin-amadeus\app\src\orchestration\topology-runtime.ts` | `PlanIR` 编译、多开实例、局部 CAS 热修订、有界 `loopBack` 与到期自动续期 | 常驻拓扑默认 7 天寿命，禁止 1 小时硬过期 |
-| `d:\plugin-amadeus\app\src\orchestration\dynamic-component-registry.ts` | `cli-json` / `js-module` / `mcp-tool` 动态热注册与排干 | 校验两档权限门、`secret: true` 与路径围栏 |
-| `d:\plugin-amadeus\app\src\orchestration\core-plugin.ts` & `dsh-work-bridge.ts` | DSH 宿主主服务 `ctx.amadeus`、控制面、Session 桥与审批/提问只读监听 | 零劫持原生 UI；一次性审批绑定 `callId` |
-| `d:\plugin-amadeus\app\src\orchestration\router-guard.ts` & `native-router-agent.ts` | `amadeus-router` 白名单限制、重工具物理封杀与容灾切换 | 严禁 `cua_run_code` 穿透；兜底防 429 跨供应商分散 |
-| `d:\plugin-amadeus\app\src\orchestration\display-kernel.ts` | `amadeus-display` 表面无关投影内核（多标签、保安监控轮播、异常置顶） | 零 DOM/React 依赖，带 R-1 三态回执 |
-| `d:\plugin-amadeus\app\src\orchestration\durable-execution-store.ts` & `session-binding-registry.ts` | 持久化任务/绑定快照 | 损坏文件必告警并保留 `.corrupt.<ts>`，严禁空覆盖 |
-| `d:\plugin-amadeus\bundles\amadeus\` | DSH 安装包：`cordis.patch.yml`、`core/lib/`、`client.js`、`skills/amadeus-architecture/` | `CHUNKS=1`、`CLIENT_PARITY=True`、`INDEX_HAS_SKILL=False` |
-| `D:\plugin in amadeus\amadeus-live-studio\studio-bridge.js` & `client.js` | 极薄 HTTP/SSE 传输网关与前端 UI 副本 | 严禁新增业务串行链；超时/忙不得伪报 `ok:true` |
+| `<AMADEUS_REPO>\app\src\orchestration\workspace.ts` | `GlobalWorkspace`、`WorkspaceFrame`、聚光灯竞争与分桶 `ArtifactHandleStore` | EAW-1 弹性注意力视窗（可配软目标/突发/绝对硬顶 + 自动回收回缩，替代旧固定 16KB/4KB）、零原始媒体字节入帧 |
+| `<AMADEUS_REPO>\app\src\orchestration\compile.ts` & `reducer.ts` | 八项机械编译守卫与确定性 DAG 状态机 | 纯确定性、不含 LLM、遵守 R-4/R-5 |
+| `<AMADEUS_REPO>\app\src\orchestration\topology-runtime.ts` | `PlanIR` 编译、多开实例、局部 CAS 热修订、有界 `loopBack` 与到期自动续期 | 常驻拓扑默认 7 天寿命，禁止 1 小时硬过期 |
+| `<AMADEUS_REPO>\app\src\orchestration\dynamic-component-registry.ts` | `cli-json` / `js-module` / `mcp-tool` 动态热注册与排干 | 校验两档权限门、`secret: true` 与路径围栏 |
+| `<AMADEUS_REPO>\app\src\orchestration\core-plugin.ts` & `dsh-work-bridge.ts` | DSH 宿主主服务 `ctx.amadeus`、控制面、Session 桥与审批/提问只读监听 | 零劫持原生 UI；一次性审批绑定 `callId` |
+| `<AMADEUS_REPO>\app\src\orchestration\router-guard.ts` & `native-router-agent.ts` | `amadeus-router` 白名单限制、重工具物理封杀与容灾切换 | 严禁 `cua_run_code` 穿透；兜底防 429 跨供应商分散 |
+| `<AMADEUS_REPO>\app\src\orchestration\display-kernel.ts` | `amadeus-display` 表面无关投影内核（多标签、保安监控轮播、异常置顶） | 零 DOM/React 依赖，带 R-1 三态回执 |
+| `<AMADEUS_REPO>\app\src\orchestration\durable-execution-store.ts` & `session-binding-registry.ts` | 持久化任务/绑定快照 | 损坏文件必告警并保留 `.corrupt.<ts>`，严禁空覆盖 |
+| `<AMADEUS_REPO>\bundles\amadeus\` | DSH 安装包：`cordis.patch.yml`、`core/lib/`、`client.js`、`skills/amadeus-architecture/` | `CHUNKS=1`、`CLIENT_PARITY=True`、`INDEX_HAS_SKILL=False` |
+| `<AMADEUS_STUDIO_DIR>\studio-bridge.js` & `client.js` | 极薄 HTTP/SSE 传输网关与前端 UI 副本 | 严禁新增业务串行链；超时/忙不得伪报 `ok:true` |
 
 </details>
 

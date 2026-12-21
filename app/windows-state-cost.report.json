@@ -1,0 +1,169 @@
+{
+  "failures": [],
+  "fatal": null,
+  "sequenceFailures": [],
+  "migration": {
+    "constructions": 8,
+    "bridge": 16,
+    "actions": {
+      "state-pre": 8,
+      "state-post": 8
+    },
+    "expected": 16,
+    "perWindow": [
+      {
+        "label": "migration seed",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      },
+      {
+        "label": "migration store",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      },
+      {
+        "label": "migration seed",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      },
+      {
+        "label": "migration store",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      },
+      {
+        "label": "migration seed",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      },
+      {
+        "label": "migration store",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      },
+      {
+        "label": "migration seed",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      },
+      {
+        "label": "migration store",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1
+      }
+    ]
+  },
+  "sidecar": {
+    "constructions": 9,
+    "bridge": 15,
+    "actions": {
+      "state-pre": 9,
+      "state-post": 6
+    },
+    "expected": 15,
+    "perWindow": [
+      {
+        "label": "sidecar 0 open",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1,
+        "refused": false
+      },
+      {
+        "label": "sidecar 0 refused",
+        "calls": [
+          "state-pre"
+        ],
+        "databases": 0,
+        "refused": true
+      },
+      {
+        "label": "sidecar 0 reopen",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1,
+        "refused": false
+      },
+      {
+        "label": "sidecar 1 open",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1,
+        "refused": false
+      },
+      {
+        "label": "sidecar 1 refused",
+        "calls": [
+          "state-pre"
+        ],
+        "databases": 0,
+        "refused": true
+      },
+      {
+        "label": "sidecar 1 reopen",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1,
+        "refused": false
+      },
+      {
+        "label": "sidecar 2 open",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1,
+        "refused": false
+      },
+      {
+        "label": "sidecar 2 refused",
+        "calls": [
+          "state-pre"
+        ],
+        "databases": 0,
+        "refused": true
+      },
+      {
+        "label": "sidecar 2 reopen",
+        "calls": [
+          "state-pre",
+          "state-post"
+        ],
+        "databases": 1,
+        "refused": false
+      }
+    ]
+  }
+}

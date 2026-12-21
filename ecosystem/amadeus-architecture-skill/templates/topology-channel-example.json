@@ -1,0 +1,61 @@
+{
+  "topologyId": "topo-template-channel-express",
+  "label": "External Channel GW-Bucket -> Decision -> UnifiedTalker (cap.cognition.language) Multi-TrustDomain Closed Loop",
+  "runMode": "continuous",
+  "nodes": [
+    {
+      "nodeId": "synthesizer",
+      "capabilityId": "cap.cognition.llm-step",
+      "config": {
+        "role": "channel-reactor",
+        "prompt": "Read incoming channel facts from GW bucket (populated by ChannelIn / POST /api/channels/in), decide response intent, and pass structured draft to cap.cognition.language."
+      }
+    },
+    {
+      "nodeId": "expressPublic",
+      "capabilityId": "cap.cognition.language",
+      "config": {
+        "trustDomain": "external-untrusted",
+        "channelId": "public-channel",
+        "personaTone": "concise"
+      }
+    },
+    {
+      "nodeId": "expressTeam",
+      "capabilityId": "cap.cognition.language",
+      "config": {
+        "trustDomain": "team-shared",
+        "channelId": "team-channel",
+        "personaTone": "collaborative"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "fromNodeId": "synthesizer",
+      "toNodeId": "expressPublic",
+      "deliveryMode": "data"
+    },
+    {
+      "fromNodeId": "synthesizer",
+      "toNodeId": "expressTeam",
+      "deliveryMode": "data"
+    }
+  ],
+  "workspaceRelations": [
+    {
+      "relationId": "ws-synth-projection",
+      "nodeId": "synthesizer",
+      "readFields": ["focus", "intents", "situation"],
+      "writeKinds": ["summary"],
+      "writeFields": ["summary", "handleId"]
+    },
+    {
+      "relationId": "ws-lang-public-writeback",
+      "nodeId": "expressPublic",
+      "readFields": ["focus", "intents", "situation"],
+      "writeKinds": ["summary"],
+      "writeFields": ["summary", "handleId"]
+    }
+  ]
+}

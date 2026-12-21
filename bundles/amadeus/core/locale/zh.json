@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "与问题无关的通用调度与全局工作空间核心（提供 ctx.amadeus）。",
+                 "title":  "Amadeus 编排核心"
+             }
+}

@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Generation-fenced streaming TTS with full pipeline telemetry.",
+                 "title":  "Speech synthesis (TTS)"
+             }
+}

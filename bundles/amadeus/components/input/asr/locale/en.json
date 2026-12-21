@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Fun-ASR-Nano CUDA FP16 plus DSH built-in and cloud ASR fallback.",
+                 "title":  "Speech recognition (ASR)"
+             }
+}

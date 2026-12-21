@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Audio microphone input-channel component.",
+                 "title":  "Mic input"
+             }
+}

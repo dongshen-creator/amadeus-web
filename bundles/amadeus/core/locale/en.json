@@ -1,0 +1,6 @@
+{
+    "meta":  {
+                 "description":  "Problem-agnostic orchestration core providing ctx.amadeus.",
+                 "title":  "Amadeus Core"
+             }
+}
